@@ -19,7 +19,7 @@ import (
 func TestMemoryAccountDefaultsAndStorageWithoutCode(t *testing.T) {
 	m := newStateSnapshot()
 	emptyKey, storageKey := common.HexToHash("0x01"), common.HexToHash("0x02")
-	must(t, m.capture(accountEvent{done: &accountDone{job: accountJob{hash: emptyKey, original: emptyAccount()}}}))
+	must(t, m.captureAccount(&accountDone{job: accountJob{hash: emptyKey, original: emptyAccount()}}))
 	a := m.accounts.Value(emptyKey)
 	if a.balance != nil || a.code != nil || a.root != nil || a.storage.Len() != 0 {
 		t.Fatal("empty account allocated optional fields")
@@ -28,8 +28,8 @@ func TestMemoryAccountDefaultsAndStorageWithoutCode(t *testing.T) {
 	root := expectedStorageRoot(t, map[common.Hash]common.Hash{slot: value})
 	original := emptyAccount()
 	original.Root, original.Nonce = root, 7
-	must(t, m.capture(accountEvent{record: &accountRecord{Kind: statefile.StorageEntry, Storage: statefile.Storage{Key: statefile.StorageKeyHash(slot), Value: value}}}))
-	must(t, m.capture(accountEvent{done: &accountDone{job: accountJob{hash: storageKey, original: original}}}))
+	must(t, m.captureStorage(&storageBatch{count: 1, slots: [storageBatchSize]statefile.Storage{{Key: statefile.StorageKeyHash(slot), Value: value}}}))
+	must(t, m.captureAccount(&accountDone{job: accountJob{hash: storageKey, original: original}}))
 	a = m.accounts.Value(storageKey)
 	if a.code != nil || a.storage.Value(slot) != value || a.storageRoot() != root {
 		t.Fatal("no-code account lost nonempty storage")

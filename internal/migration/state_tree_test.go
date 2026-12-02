@@ -184,3 +184,34 @@ func TestStateTreeDrainAcknowledgementAndFailure(t *testing.T) {
 		}
 	}
 }
+
+// Sorted capture regrows the last leaf of a small tree from one entry, and
+// allocates full leaves only once a tree is large enough to make one leaf of
+// slack negligible.
+func TestSortedCaptureLeafCapacity(t *testing.T) {
+	last := func(tree *stateTree[common.Hash]) *stateNode[common.Hash] {
+		n := tree.root
+		for len(n.children) != 0 {
+			n = n.children[len(n.children)-1]
+		}
+		return n
+	}
+	var tree stateTree[common.Hash]
+	for n := range stateAppendFull + 1 {
+		must(t, tree.Append(treeKey(n), treeKey(n)))
+		switch n {
+		case stateLeafSize, stateAppendFull - stateLeafSize:
+			if leaf := last(&tree); len(leaf.items) != 1 || cap(leaf.items) != 1 {
+				t.Fatalf("small tree leaf %d/%d at %d entries", len(leaf.items), cap(leaf.items), n+1)
+			}
+		case stateAppendFull:
+			if leaf := last(&tree); len(leaf.items) != 1 || cap(leaf.items) != stateLeafSize {
+				t.Fatalf("large tree leaf %d/%d", len(leaf.items), cap(leaf.items))
+			}
+		}
+	}
+	checkStateTree(t, &tree)
+	if tree.Len() != stateAppendFull+1 {
+		t.Fatal(tree.Len())
+	}
+}

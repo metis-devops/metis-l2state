@@ -62,10 +62,14 @@ func New(chainID string, genesis common.Hash) *Document {
 
 // AllowanceKey returns the already-hashed secure trie key at mapping slot 1.
 func AllowanceKey(owner, spender common.Address) common.Hash {
-	base := make([]byte, 32)
-	base[31] = 1
-	inner := crypto.Keccak256(common.LeftPadBytes(owner[:], 32), base)
-	return crypto.Keccak256Hash(crypto.Keccak256(common.LeftPadBytes(spender[:], 32), inner))
+	var word [64]byte
+	copy(word[12:32], owner[:])
+	word[63] = 1
+	inner := crypto.Keccak256Hash(word[:])
+	copy(word[12:32], spender[:])
+	copy(word[32:], inner[:])
+	slot := crypto.Keccak256Hash(word[:])
+	return crypto.Keccak256Hash(slot[:])
 }
 
 // Validate rejects inconsistent or duplicate index evidence without reordering it.

@@ -98,7 +98,18 @@ type synchronizer struct {
 	lastFlush           time.Time
 	allowances          map[common.Hash]Allowance
 	members             map[common.Address]struct{}
+	// head is the newest height the RPC has reported. It only bounds a batch;
+	// each batch still verifies its own boundary headers.
+	head     uint64
+	haveHead bool
+	// span is the batch size the RPC last accepted, zero for the configured
+	// size. accepted counts batches since it last changed.
+	span, accepted uint64
 }
+
+// spanRecovery is the number of accepted batches after which a reduced span
+// is tried at twice its size again.
+const spanRecovery = 8
 
 func synchronize(ctx context.Context, o Options, b backend, save func(string, *Document) error) (result Result, retErr error) {
 	s := &synchronizer{o: o, rpc: b, save: save, log: progressLogger(o.Progress), lastFlush: time.Now(), allowances: make(map[common.Hash]Allowance), members: make(map[common.Address]struct{})}
@@ -210,11 +221,16 @@ func pause(ctx context.Context, d time.Duration) error {
 	}
 }
 func (s *synchronizer) run(ctx context.Context) error {
+	// A due flush follows a confirmation of the checkpoint it saves: a batch
+	// confirms before its due flush, a head request is preceded by a
+	// confirmation, and completion confirms before the final flush. Retries of
+	// a temporary failure and cancellation save the last accepted batch as it
+	// is, as they always did.
 	for {
-		if err := s.retry(ctx, func() error { return s.confirm(ctx) }); err != nil {
-			return err
-		}
 		if s.haveProgress && s.o.ToBlock != nil && s.doc.Progress.BlockNumber == *s.o.ToBlock {
+			if err := s.retry(ctx, func() error { return s.confirm(ctx) }); err != nil {
+				return err
+			}
 			return s.flush()
 		}
 		if s.haveProgress && s.doc.Progress.BlockNumber == math.MaxUint64 {
@@ -235,50 +251,123 @@ func (s *synchronizer) run(ctx context.Context) error {
 	}
 }
 func (s *synchronizer) advance(ctx context.Context) (bool, error) {
-	head, err := s.rpc.header(ctx, "latest")
-	if err != nil {
-		return false, err
-	}
 	from := uint64(0)
 	if s.haveProgress {
 		from = s.doc.Progress.BlockNumber + 1
 	}
-	to := head.Number.Uint64()
-	if s.o.ToBlock != nil {
-		to = min(to, *s.o.ToBlock)
+	span := s.span
+	if span == 0 {
+		span = s.o.BatchSize
 	}
+	// The last block a full batch from here would reach.
+	want := uint64(math.MaxUint64)
+	if from <= math.MaxUint64-(span-1) {
+		want = from + span - 1
+	}
+	if s.o.ToBlock != nil {
+		want = min(want, *s.o.ToBlock)
+	}
+	// While the known head already covers the whole batch, asking again cannot
+	// extend it. Near the head every poll confirms the checkpoint and asks.
+	remembered := s.haveHead && s.head >= want
+	if !remembered {
+		if err := s.confirm(ctx); err != nil {
+			return false, err
+		}
+		if err := s.refreshHead(ctx); err != nil {
+			return false, err
+		}
+	}
+	to := min(s.head, want)
 	if from > to {
 		if !s.waiting {
-			s.log.Info("Waiting for new RPC blocks", "head", head.Number.Uint64(), "next", from, "poll_interval", s.o.PollInterval)
+			s.log.Info("Waiting for new RPC blocks", "head", s.head, "next", from, "poll_interval", s.o.PollInterval)
 			s.waiting = true
 		}
 		return false, nil
 	}
 	s.waiting = false
-	if to-from >= s.o.BatchSize {
-		to = from + s.o.BatchSize - 1
-	}
 	for {
-		err = s.batch(ctx, from, to)
+		err := s.batch(ctx, from, to)
 		if err == nil {
+			s.accept()
 			return true, nil
 		}
-		if !rangeLimited(err) || from == to {
+		if rangeLimited(err) && from != to {
+			to = from + (to-from)/2
+			// Keep the reduced size instead of failing every later batch once first.
+			s.span, s.accepted = to-from+1, 0
+			s.log.Warn("RPC range limit; reducing batch", "from", from, "to", to)
+			continue
+		}
+		// The RPC may now be served by a node behind the remembered head. Only
+		// an endpoint that is not served is recoverable: ask for the head once,
+		// and let a lower one shrink the batch, whose checks all run again.
+		// Every other failure, a reorg above all, stops here.
+		if !remembered || !errors.Is(err, errEndpointUnavailable) {
 			return false, err
 		}
-		to = from + (to-from)/2
-		s.log.Warn("RPC range limit; reducing batch", "from", from, "to", to)
+		remembered = false
+		// As on every other path, the head request follows a confirmation, and
+		// a failure of either is reported as itself so that it can be retried.
+		if err := s.confirm(ctx); err != nil {
+			return false, err
+		}
+		if err := s.refreshHead(ctx); err != nil {
+			return false, err
+		}
+		if s.head >= to {
+			return false, err
+		}
+		if from > s.head {
+			return false, nil
+		}
+		to = s.head
+		s.log.Warn("RPC head is below the remembered head; reducing batch", "from", from, "to", to)
+	}
+}
+
+// errEndpointUnavailable marks a batch that failed before reading any log,
+// only because the RPC serves no block at its endpoint.
+var errEndpointUnavailable = errors.New("batch endpoint is not available")
+
+func (s *synchronizer) refreshHead(ctx context.Context) error {
+	head, err := s.rpc.header(ctx, "latest")
+	if err != nil {
+		return err
+	}
+	s.head, s.haveHead = head.Number.Uint64(), true
+	return nil
+}
+
+// accept counts a batch at the current span and periodically probes a larger
+// one, because a result limit depends on how dense the events were.
+func (s *synchronizer) accept() {
+	if s.span == 0 {
+		return
+	}
+	if s.accepted++; s.accepted < spanRecovery {
+		return
+	}
+	s.accepted = 0
+	if s.span *= 2; s.span >= s.o.BatchSize {
+		s.span = 0
 	}
 }
 func (s *synchronizer) batch(ctx context.Context, from, to uint64) error {
 	s.log.Info("Checking canonical batch boundary", "from", from, "to", to)
-	if err := s.flushDue(); err != nil {
-		return err
-	}
+	// Confirm before a due flush, so a checkpoint that stopped being canonical
+	// never replaces the one on disk.
 	if err := s.confirm(ctx); err != nil {
 		return err
 	}
+	if err := s.flushDue(); err != nil {
+		return err
+	}
 	end, err := s.rpc.header(ctx, hexutil.EncodeUint64(to))
+	if errors.Is(err, errNoBlock) {
+		return errors.Join(errEndpointUnavailable, err)
+	}
 	if err != nil {
 		return err
 	}

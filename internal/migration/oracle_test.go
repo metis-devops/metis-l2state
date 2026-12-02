@@ -13,6 +13,12 @@ import (
 	"github.com/metis-devops/metis-l2state/statefile"
 )
 
+// openSource opens a single-handle source the way both commands did before
+// handle counts became configurable.
+func openSource(path string, cache, handles int) (*source, error) {
+	return openSourceWith(path, sourceOptions{cacheMB: cache, handles: handles, readers: 1})
+}
+
 // Historical streaming validation/recomputation entrypoints are test oracles.
 func (s *source) prepare(ctx context.Context, workers int, l limiter, events *ovmevents.Validated) (*indexes, error) {
 	ctx, cancel := context.WithCancel(ctx)

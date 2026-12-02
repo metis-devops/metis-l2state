@@ -37,7 +37,7 @@ retention checks. All OVM options, including event JSON, runtime, audit, retain
 list and genesis alloc, are rejected. It does not read RPC or node event indexes.
 
 Both commands support `--compression zstd|none`, `--workers`, `--cache-mb`,
-`--handles`, `--code-cache memory|none` and `--quiet` with the defaults below. They share the stopped-source,
+`--handles`, `--readers`, `--block-cache`, `--code-cache memory|none` and `--quiet` with the defaults below. They share the stopped-source,
 read-only hot LevelDB and atomic no-replace publication requirements. Missing
 or corrupt preimages for exported accounts (including OVM_ETH), code or trie
 state fail closed.
@@ -103,10 +103,13 @@ final referenced code for output. Migrate defaults to `memory`; dump defaults to
 `none`. Both modes produce identical bytes. Runtime/alloc code remains owned by
 the parsed inputs in either mode. Code reads overlap account storage work, with
 stable IDs assigned before dispatch and bounded in-flight loads.
-`dump` validates and writes in one source-state traversal. For each admitted
-account it reads `secure-key- || accountHash` once through a reused LevelDB read
-sequence handle, requires exactly 20 bytes and
-checks `keccak256(address) == accountHash`. It neither scans the preimage namespace
+`dump` validates and writes in one source-state traversal. For each account
+leaf it reads `secure-key- || accountHash` once through a reused LevelDB read
+sequence handle, on the goroutine that read the leaf and under its worker
+permit, requires exactly 20 bytes and
+checks `keccak256(address) == accountHash`. Lookups run ahead of account
+admission by at most the leaf walk's bounded buffers: 1,025 leaves for the
+initial probe, then `2 * workers * 512 + 64`. It neither scans the preimage namespace
 nor retains an address map; unrelated preimages are not inspected. It does not
 capture a full-state snapshot; Writer independently checks
 the emitted roots before atomic publication. A late source error discards the
@@ -159,8 +162,33 @@ does not bound search time for unusually long strings. Raw dump is unchanged.
 | `--ovm-audit-summary FILE` | Exact mvm v1 audit summary permitting only a fully explained supply discrepancy. No arbitrary holder debit or tolerance. |
 | `--workers N` | Shared source work allowance, 2–16. Default CLI value is CPU count clamped to this range. |
 | `--code-cache memory\|none` | Retain all unique source bytecode (`memory`) or reread final code (`none`). Defaults: migrate `memory`, dump `none`. No automatic spill. |
-| `--cache-mb N`, `--handles N` | Source LevelDB allowances, defaults 512 MiB / 256. Cache is not an RSS limit. |
+| `--cache-mb N` | Total source LevelDB block cache, default 512 MiB, divided between readers in whole mebibytes (at least one each). Not an RSS limit. Unused with `--block-cache=false`. |
+| `--handles N` | Open-file allowance of each reader. The default `0` covers every source table when the process descriptor limit, less a reserve of 64 and divided between readers, permits. An explicit value is kept; it is reported when it leaves tables uncovered or exceeds that budget. |
+| `--readers N` | Independent read-only handles on the source, 1–16, default 1. Each has its own table cache and descriptors, and all must open the same directory and canonical head. Rejected when the descriptor limit leaves fewer than 16 open files per reader. |
+| `--block-cache=false` | Pin index and filter blocks in every open table instead of sharing the block cache. Requires `--handles` to cover every table within the descriptor budget; rejected otherwise. Default `true`. |
 | `--quiet` | Suppress stderr progress; stdout remains the final JSON result. |
+
+Source read settings change speed and memory, never output bytes. Progress
+reports the table count, the allowance and reader count in use, and for every
+completed phase its duration, the megabytes read from the source and the open
+tables. One reader with the shared block cache is the default. A table outside
+the open-file allowance is reopened and its index reread whenever it is
+evicted, so the automatic allowance covers every table when descriptors permit.
+goleveldb serializes part of every read on locks of its handle, which caps how
+far `--workers` scales on one reader; `--readers` adds handles, each with its
+own descriptors (up to one per table) and table cache. `--block-cache=false`
+removes the block cache lock from the read path and its budget from memory,
+but every open table then keeps its index and filter blocks in memory outside
+`--cache-mb`, once per reader. Measure both on the actual chaindata before
+relying on them: the evidence in the benchmark report is synthetic and fits in
+the page cache.
+
+The Go runtime decides when to collect, not this tool. With the default
+`GOGC=100` the heap may grow to about twice the live state before a cycle, and
+`migrate` keeps the full state live. Set `GOMEMLIMIT` to the memory the process
+may use (for example 80–90% of the container limit) to make the collector work
+harder near that size; it is a soft limit and does not replace sizing memory
+for the full state.
 
 Retain-list and alloc inputs cannot supply missing source address preimages.
 Alloc cannot fix invalid source state or change eligibility. An empty account or
@@ -223,8 +251,14 @@ decoding. Header quantities use RPC hex syntax.
 
 `--batch-size` bounds a batch to 1–10000 blocks (default 1000). Event queries cover
 the batch; header request counts per attempt are constant regardless of block or
-event count. Range-limit responses halve the range; a failing single-block range
-stops. Transient network errors, rate limits and timeouts retry with 1–30 second
+event count. The chain head is requested only when the last reported head no
+longer covers a full batch; if the RPC then serves no block at a batch
+endpoint, the head is requested once more and a lower head shrinks the batch.
+The checkpoint is confirmed at the start of every batch, before a due flush,
+and after its logs; every head request, including each poll that finds nothing
+to fetch, is preceded by a confirmation, and so is the final flush. Range-limit responses halve the range; the reduced size is
+kept for later batches and doubled after every eight accepted batches until
+the configured size returns. A failing single-block range stops. Transient network errors, rate limits and timeouts retry with 1–30 second
 backoff. Unsupported methods, malformed data and identity mismatches stop. The
 loop has one owner and no worker pool. `--rpc-timeout` bounds connection setup and
 each individual RPC request, not an entire batch. For a short connectivity check,
@@ -434,10 +468,15 @@ outside timing, compares exact bytes and complete summaries, and checks source
 and input immutability. Reconstruction layout and local cache state differ from
 the original node, so these measurements do not establish production performance.
 
-The [latest benchmark report](docs/benchmarks/README.md) covers `ovm-event-sync`
-with paired localhost HTTP RPC measurements for empty, sparse and dense event
-histories. `scripts/benchmark_sync.py` runs both sync test binaries compiled with
-the same `sync_benchmark_test.go` harness. Checkpoint byte verification runs
-outside the Go benchmark timer. The report records the exact baseline,
-reproduction instructions and evidence limits. Only the latest completed
-benchmark suite and its raw results are retained.
+The [latest benchmark report](docs/benchmarks/README.md) covers one campaign with
+two harnesses. `scripts/benchmark_suite.py` pairs migrate and dump CLI runs of a
+baseline and the current binary on fixtures built by the pinned l2geth module,
+compares artifact bytes and verifies every artifact outside timing. It drives
+`scripts/benchmark.py` once per configuration, whose `--current-arg` passes
+settings such as `--readers` to the current binary only.
+`scripts/benchmark_sync.py` runs both sync test binaries compiled with the same
+`sync_benchmark_test.go` harness against a localhost HTTP RPC for empty, sparse
+and dense event histories, with checkpoint byte verification outside the Go
+benchmark timer. The report records the exact baseline, reproduction
+instructions and evidence limits. Only the latest completed campaign and its raw
+results are retained.

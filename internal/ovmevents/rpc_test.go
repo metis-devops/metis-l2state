@@ -360,3 +360,19 @@ func TestPendingProgressFlushesDuringRetry(t *testing.T) {
 		t.Fatal("lost complete prefix")
 	}
 }
+
+// A height the RPC does not serve is reported as such, not as a malformed
+// header: only this error lets a batch fall back to a lower head.
+func TestRPCNullBlockIsNoBlock(t *testing.T) {
+	r := rpcFixture(t, func(string, jsontext.Value) any { return jsontext.Value("null") })
+	for _, tag := range []string{"0x10", "latest"} {
+		_, err := r.header(t.Context(), tag)
+		if !errors.Is(err, errNoBlock) || temporary(err) || rangeLimited(err) {
+			t.Fatalf("%s: %v", tag, err)
+		}
+	}
+	r = rpcFixture(t, func(string, jsontext.Value) any { return jsontext.Value(`{}`) })
+	if _, err := r.header(t.Context(), "0x10"); err == nil || errors.Is(err, errNoBlock) {
+		t.Fatalf("malformed header reported as a missing block: %v", err)
+	}
+}

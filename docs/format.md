@@ -78,7 +78,7 @@ length may be zero, and encodedLength is at most 512 KiB. A final pair of zero
 lengths terminates the physical file; anything after it is invalid.
 
 For none, the lengths must match. Zstd blocks use one independent canonical frame:
-klauspost/compress v1.20.1 `SpeedDefault`, concurrency 1, checksum enabled. The
+klauspost/compress v1.20.3 `SpeedDefault`, concurrency 1, checksum enabled. The
 reader bounds decompression and checks canonical encoding, rejecting concatenated
 or alternative frames. A codec change requires explicit review and a corresponding corpus update
 if its bytes change; the format version stays at v1. No skippable/extra frames are accepted.

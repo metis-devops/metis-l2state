@@ -91,6 +91,9 @@ def main():
         ("1m-storage-w8-zstd", 1, 0, 8, "zstd"),
         ("1m-storage-w8-none", 1, 0, 8, "none"),
         ("1m-storage-w8-zstd-overlay", 1, 0, 8, "zstd"),
+        # Current-only read settings; the baseline runs its single default handle.
+        ("1m-storage-w8-zstd-readers4", 1, 0, 8, "zstd"),
+        ("1m-storage-w8-zstd-readers4-pinned", 1, 0, 8, "zstd"),
     ]
     # Retain the complete migration suite, adding raw dump counterparts for
     # every workload without an overlay. Both commands use the same fixtures.
@@ -116,6 +119,12 @@ def main():
             overlay_args += ["--storage-contracts", str(contracts), "--storage-slots", str(slots)]
             if name.endswith("-overlay"):
                 overlay_args += ["--storage-alloc"]
+        if "-readers4" in name:
+            # The fixed 64-table allowance of the harness cannot cover the
+            # table set, so these configurations use the automatic one.
+            overlay_args += ["--current-arg=--readers=4", "--current-arg=--handles=0"]
+        if name.endswith("-pinned"):
+            overlay_args += ["--current-arg=--block-cache=false"]
         with (args.out / (name + ".log")).open("w") as log:
             subprocess.run([sys.executable, str(ROOT / "scripts/benchmark.py"), *baseline_args, *overlay_args,
                             "--accounts", str(accounts), "--codes", str(codes), "--workers", str(workers),

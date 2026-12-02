@@ -64,7 +64,7 @@ func TestClosedCodecOwnersReleaseBuffers(t *testing.T) {
 	if ptr.Value() != nil {
 		t.Fatal("closed owner/cache retained encoder through GC")
 	}
-	if writer.encoder != nil || writer.buf != nil || reader.encoder != nil || reader.decoder != nil || reader.buf != nil {
+	if writer.encoder != nil || writer.buf != nil || writer.packed != nil || reader.encoder != nil || reader.decoder != nil || reader.buf != nil || reader.data != nil || reader.decoded != nil || reader.packed != nil {
 		t.Fatal("closed codec owner retained buffers")
 	}
 	runtime.KeepAlive(writer)
@@ -73,20 +73,27 @@ func TestClosedCodecOwnersReleaseBuffers(t *testing.T) {
 
 func closedCodecOwners(t *testing.T) (*blockWriter, *blockReader, weak.Pointer[zstd.Encoder]) {
 	t.Helper()
-	w, err := newBlockWriter(new(bytes.Buffer), true)
+	var stream bytes.Buffer
+	w, err := newBlockWriter(&stream, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := w.Write(bytes.Repeat([]byte{1}, blockSize)); err != nil {
 		t.Fatal(err)
 	}
+	if w.packed == nil {
+		t.Fatal("writer did not keep its compressed block buffer for reuse")
+	}
 	w.abort()
-	r, err := newBlockReader(bytes.NewReader(nil), true)
+	// Read one block, so that every reusable reader buffer is populated.
+	r, err := newBlockReader(bytes.NewReader(stream.Bytes()), true)
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := r.Read(make([]byte, 1)); err != nil || r.data == nil || r.decoded == nil || r.packed == nil {
+		t.Fatalf("reader buffers not populated: %v", err)
+	}
 	ptr := weak.Make(r.encoder)
-	r.buf = make([]byte, blockSize)
 	r.close()
 	r.close()
 	w.abort()

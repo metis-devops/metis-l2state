@@ -1,6 +1,7 @@
 package ovmevents
 
 import (
+	"bufio"
 	"errors"
 	"io"
 	"os"
@@ -8,6 +9,10 @@ import (
 
 	"github.com/gofrs/flock"
 )
+
+// checkpointBuffer batches the encoder's per-record writes. It is allocated
+// for every save, so it stays small next to a short checkpoint.
+const checkpointBuffer = 64 << 10
 
 type checkpointFile interface {
 	io.Writer
@@ -63,7 +68,11 @@ func (p persistence) save(path string, d *Document) (retErr error) {
 			retErr = errors.Join(retErr, p.remove(f.Name()))
 		}
 	}()
-	if err := encodeValidated(f, d); err != nil {
+	w := bufio.NewWriterSize(f, checkpointBuffer)
+	if err := encodeValidated(w, d); err != nil {
+		return err
+	}
+	if err := w.Flush(); err != nil {
 		return err
 	}
 	err = errors.Join(f.Sync(), f.Close())

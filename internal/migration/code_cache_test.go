@@ -15,7 +15,6 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
-	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethdb"
 	"github.com/ethereum/go-ethereum/triedb"
@@ -60,8 +59,8 @@ func TestCodeCacheModesAndAppendOrder(t *testing.T) {
 	s, err := openSource(f.source, 16, 16)
 	must(t, err)
 	var original []common.Hash
-	must(t, s.eachAccount(t.Context(), make(limiter, 2), walkPlan{}, func(_ common.Hash, a *types.StateAccount) error {
-		original = append(original, common.BytesToHash(a.CodeHash))
+	must(t, s.eachAccount(t.Context(), make(limiter, 2), walkPlan{}, nil, func(leaf accountLeaf) error {
+		original = append(original, common.BytesToHash(leaf.account.CodeHash))
 		return nil
 	}))
 	must(t, s.close())

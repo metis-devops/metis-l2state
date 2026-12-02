@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
@@ -175,4 +176,39 @@ func (m *codeStore) addCode(h common.Hash, code []byte) {
 		return
 	}
 	m.complete(m.reserve(h), code)
+}
+
+// Memory storage under a validated empty root cannot occur, but if it does it
+// must reach Writer and be rejected there, not stall the admitting goroutine.
+func TestStorageUnderEmptyRootIsRejectedNotInlined(t *testing.T) {
+	f := newFixture(t, 3, 0)
+	s, err := openSource(f.source, 16, 16)
+	must(t, err)
+	defer func() { must(t, s.close()) }()
+	in, err := loadInputs(t.Context(), f.options("unused"))
+	must(t, err)
+	l := make(limiter, 2)
+	x, err := s.prepareSnapshot(t.Context(), 2, l, in.events)
+	must(t, err)
+	x.metadata.ToolVersion = "test"
+	_, err = s.convert(t.Context(), x, in, 2, l)
+	must(t, err)
+	a, ok := s.memory.find(crypto.Keccak256Hash(automatic[:]))
+	if !ok || a.root != nil || a.storage.Len() != 0 {
+		t.Fatal("fixture account must have empty storage")
+	}
+	a.storage.Set(common.HexToHash("0x01"), common.HexToHash("0x02"))
+	if inlineAccount(accountJob{original: s.memory.account(a), memory: a}, nil) {
+		t.Fatal("account with memory storage selected for inline processing")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	var out bytes.Buffer
+	w, err := statefile.NewWriter(ctx, &out, s.header, x.metadata, "none")
+	must(t, err)
+	defer w.Abort()
+	_, err = s.writeMigration(ctx, 2, l, x, nil, w.WriteRecord)
+	if err == nil || errors.Is(err, context.DeadlineExceeded) || len(l) != 0 {
+		t.Fatalf("storage under an empty root: err=%v permits=%d", err, len(l))
+	}
 }

@@ -3,3 +3,4 @@
 *.prof
 .DS_Store
 /fixtures
+.tmp/

@@ -1,0 +1,119 @@
+package migration
+
+import (
+	"errors"
+	"fmt"
+	"log/slog"
+	"time"
+
+	"github.com/ethereum/go-ethereum/common/fdlimit"
+	"github.com/metis-devops/metis-l2state/internal/readonlydb"
+)
+
+const (
+	// reservedDescriptors stays free for the output, standard streams, the
+	// runtime and every handle's lock, manifest and journal files.
+	reservedDescriptors = 64
+	// tableSlack absorbs tables the directory listing cannot see.
+	tableSlack = 16
+	minHandles = 16
+)
+
+// descriptorLimit reports the process descriptor limit, or an error when the
+// platform does not expose one.
+var descriptorLimit = fdlimit.Current
+
+// sourceResources turns operator options into per-handle resources. An
+// automatic handle allowance covers every sorted table when the descriptor
+// limit permits: a table outside the allowance is reopened, and its index
+// reread, on every access that evicted it. The allowances of all readers
+// together never exceed the descriptor limit less a fixed reserve.
+func sourceResources(o Options, log *slog.Logger) (sourceOptions, error) {
+	r := sourceOptions{handles: o.Handles, readers: o.Readers, disableBlockCache: o.DisableBlockCache}
+	if !r.disableBlockCache {
+		// The budget is the total of all readers; each needs a whole mebibyte.
+		if o.CacheMB < r.readers {
+			return r, fmt.Errorf("cache-mb %d cannot be divided between %d readers", o.CacheMB, r.readers)
+		}
+		r.cacheMB = o.CacheMB / r.readers
+	}
+	// An unreadable directory is reported by the open that follows.
+	tables, err := readonlydb.CountTables(o.Source)
+	if err != nil {
+		tables = 0
+	}
+	// Only a failed query leaves the limit unknown; a reported limit binds,
+	// however small.
+	limit, err := descriptorLimit()
+	limited := err == nil
+	budget := 0 // per reader
+	if limited {
+		budget = (limit - reservedDescriptors) / r.readers
+		if budget < minHandles {
+			return r, fmt.Errorf("descriptor limit %d leaves %d open files per reader for %d readers, below the minimum %d: raise the limit or use fewer readers", limit, max(budget, 0), r.readers, minHandles)
+		}
+	} else {
+		limit = 0
+	}
+	switch {
+	case r.handles == 0:
+		r.handles = max(tables+tableSlack, minHandles)
+		if limited {
+			r.handles = min(r.handles, budget)
+		}
+	case limited && r.handles > budget:
+		if r.disableBlockCache {
+			return r, fmt.Errorf("handles %d per reader exceed the descriptor budget %d of %d readers under limit %d", r.handles, budget, r.readers, limit)
+		}
+		log.Warn("Open-file allowance exceeds the descriptor budget; reads fail if the limit is reached", "phase", "prepare", "handles", r.handles, "readers", r.readers, "descriptor_limit", limit)
+	}
+	log.Info("Opening source", "phase", "prepare", "tables", tables, "handles", r.handles, "readers", r.readers, "block_cache", !r.disableBlockCache, "descriptor_limit", limit)
+	if r.handles >= tables {
+		return r, nil
+	}
+	if r.disableBlockCache {
+		return r, fmt.Errorf("disabling the block cache requires an open-file allowance covering all %d source tables, have %d per reader: raise the descriptor limit or --handles, or use fewer readers", tables, r.handles)
+	}
+	log.Warn("Open-file allowance does not cover every source table; evicted tables are reopened on demand", "phase", "prepare", "tables", tables, "handles", r.handles, "readers", r.readers, "descriptor_limit", limit)
+	return r, nil
+}
+
+// phaseClock reports how long each completed phase took. Completion uses its
+// own attribute: a phase attribute announces only the start of a phase.
+type phaseClock struct {
+	log   *slog.Logger
+	start time.Time
+}
+
+func newPhaseClock(log *slog.Logger) *phaseClock { return &phaseClock{log: log, start: time.Now()} }
+
+func (c *phaseClock) completed(s *source, phase string, attrs ...any) {
+	now := time.Now()
+	elapsed := now.Sub(c.start)
+	c.start = now
+	args := []any{"completed", phase, "elapsed", elapsed.Round(time.Millisecond)}
+	if usage, err := s.usage(); err == nil {
+		args = append(args, "source_read_mb", usage.ReadBytes>>20, "open_tables", usage.OpenTables)
+	}
+	c.log.Info("Phase completed", append(args, attrs...)...)
+}
+
+// usage sums the read statistics of every handle.
+func (s *source) usage() (readonlydb.Usage, error) {
+	if s.kv == nil {
+		return readonlydb.Usage{}, errors.New("source has no database handle")
+	}
+	total, err := s.kv.Usage()
+	if err != nil {
+		return total, err
+	}
+	for _, v := range s.extra {
+		u, err := v.kv.Usage()
+		if err != nil {
+			return total, err
+		}
+		total.ReadBytes += u.ReadBytes
+		total.OpenTables += u.OpenTables
+	}
+	return total, nil
+}

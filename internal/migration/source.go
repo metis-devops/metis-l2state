@@ -5,6 +5,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
@@ -33,30 +35,170 @@ type source struct {
 	preimages *readonlydb.Snapshot
 	db        ethdb.Database
 	nodes     *triedb.Database
-	head      head
-	header    []byte
+	// extra holds further read-only handles on the same stopped database.
+	// goleveldb serializes part of every read on per-handle locks, so reads
+	// spread across handles scale where one handle does not.
+	extra  []*sourceView
+	head   head
+	header []byte
 }
 
-func openSource(path string, cache, handles int) (*source, error) {
-	kv, err := readonlydb.Open(path, cache, handles)
+// sourceOptions sizes every handle of one source: cacheMB and handles apply
+// per handle, not to their sum.
+type sourceOptions struct {
+	cacheMB, handles, readers int
+	disableBlockCache         bool
+}
+
+// sourceView is one handle with its own table cache and trie node reader.
+type sourceView struct {
+	kv        *readonlydb.Database
+	db        ethdb.Database
+	nodes     *triedb.Database
+	preimages *readonlydb.Snapshot
+}
+
+func openView(path string, o sourceOptions) (*sourceView, error) {
+	kv, err := readonlydb.OpenWith(path, readonlydb.Options{CacheMB: o.cacheMB, Handles: o.handles, DisableBlockCache: o.disableBlockCache})
 	if err != nil {
 		return nil, err
 	}
 	db := rawdb.NewDatabase(kv)
-	h, raw, err := readHead(db)
-	if err != nil {
-		return nil, errors.Join(err, db.Close())
-	}
-	return &source{kv: kv, db: db, nodes: triedb.NewDatabase(db, triedb.HashDefaults), head: h, header: raw}, nil
+	return &sourceView{kv: kv, db: db, nodes: triedb.NewDatabase(db, triedb.HashDefaults)}, nil
 }
+
+func (v *sourceView) close() error {
+	if v.preimages != nil {
+		v.preimages.Release()
+		v.preimages = nil
+	}
+	return errors.Join(v.nodes.Close(), v.db.Close())
+}
+
+func openSourceWith(path string, o sourceOptions) (*source, error) {
+	return openSourceViews(path, o, nil)
+}
+
+// openSourceViews opens every handle on one directory. Several readers must
+// not end up on different databases: the path is resolved once, every further
+// handle must read the first handle's canonical head, and the directory must
+// still be the same file after the last open. between runs before each
+// further open; tests use it to move the path.
+func openSourceViews(path string, o sourceOptions, between func()) (*source, error) {
+	if o.readers < 1 {
+		return nil, errors.New("source requires at least one reader")
+	}
+	// Holding the resolved directory open keeps its identity from being
+	// reused, so the path names this directory before and after every open.
+	// Like a single handle, which opens its tables by path for as long as it
+	// runs, this relies on the directory not being exchanged under one open.
+	unchanged, release := func() error { return nil }, func() error { return nil }
+	if o.readers > 1 {
+		resolved, err := filepath.EvalSymlinks(path)
+		if err != nil {
+			return nil, fmt.Errorf("resolve source: %w", err)
+		}
+		dir, err := os.Open(resolved)
+		if err != nil {
+			return nil, err
+		}
+		release = dir.Close
+		pinned, err := dir.Stat()
+		if err != nil {
+			return nil, errors.Join(err, release())
+		}
+		path = resolved
+		unchanged = func() error {
+			if now, err := os.Stat(path); err != nil || !os.SameFile(pinned, now) {
+				return errors.Join(errors.New("source directory was replaced while its readers were opening"), err)
+			}
+			return nil
+		}
+	}
+	s, err := openPinnedViews(path, o, between, unchanged)
+	if err != nil {
+		return nil, errors.Join(err, release())
+	}
+	if err := release(); err != nil {
+		return nil, errors.Join(err, s.close())
+	}
+	return s, nil
+}
+
+// openPinnedViews opens the handles and closes all of them again on failure.
+func openPinnedViews(path string, o sourceOptions, between func(), unchanged func() error) (*source, error) {
+	first, err := openView(path, o)
+	if err != nil {
+		return nil, err
+	}
+	h, raw, err := readHead(first.db)
+	if err != nil {
+		return nil, errors.Join(err, first.close())
+	}
+	s := &source{kv: first.kv, db: first.db, nodes: first.nodes, head: h, header: raw}
+	if err := unchanged(); err != nil {
+		return nil, errors.Join(err, s.close())
+	}
+	for range o.readers - 1 {
+		if between != nil {
+			between()
+		}
+		v, err := openView(path, o)
+		if err != nil {
+			return nil, errors.Join(err, s.close())
+		}
+		s.extra = append(s.extra, v)
+		if err := unchanged(); err != nil {
+			return nil, errors.Join(err, s.close())
+		}
+		if h, raw, err := readHead(v.db); err != nil || h != s.head || !bytes.Equal(raw, s.header) {
+			return nil, errors.Join(errors.New("source readers disagree on the canonical head"), err, s.close())
+		}
+	}
+	return s, nil
+}
+
+// view selects the handle for one unit of work. Callers derive n from the
+// work's identity, so a range, account or code hash stays on one handle. The
+// first view reads the source's own fields, which tests replace to inject
+// faults.
+func (s *source) view(n uint64) sourceView {
+	if i := n % uint64(len(s.extra)+1); i != 0 {
+		return *s.extra[i-1]
+	}
+	return sourceView{kv: s.kv, db: s.db, nodes: s.nodes, preimages: s.preimages}
+}
+
+// viewSeed spreads hash-identified work across handles.
+func viewSeed(h common.Hash) uint64 { return binary.BigEndian.Uint64(h[24:]) }
+
+// pinPreimages gives every handle one read sequence for address lookups.
+func (s *source) pinPreimages() error {
+	var err error
+	if s.preimages, err = s.kv.Snapshot(); err != nil {
+		return err
+	}
+	for _, v := range s.extra {
+		if v.preimages, err = v.kv.Snapshot(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *source) close() error {
-	// Dump owns only a LevelDB sequence handle here. All walk workers have
-	// joined before close; migration never creates this handle.
+	// Dump owns only LevelDB sequence handles here. All walk workers have
+	// joined before close; migration never creates these handles.
 	if s.preimages != nil {
 		s.preimages.Release()
 		s.preimages = nil
 	}
-	return errors.Join(s.nodes.Close(), s.db.Close())
+	err := errors.Join(s.nodes.Close(), s.db.Close())
+	for _, v := range s.extra {
+		err = errors.Join(err, v.close())
+	}
+	s.extra = nil
+	return err
 }
 func optional(db ethdb.KeyValueReader, key []byte) ([]byte, error) {
 	v, err := db.Get(key)
@@ -146,7 +288,7 @@ func (s *source) readCode(hash common.Hash) (code []byte, retErr error) {
 		}
 	}()
 	var err error
-	code, err = required(s.db, hash[:])
+	code, err = required(s.view(viewSeed(hash)).db, hash[:])
 	if err != nil {
 		return nil, err
 	}
@@ -219,12 +361,14 @@ func (r *accountReader) get(hash common.Hash) (*types.StateAccount, error) {
 	}
 	return decodeAccount(b)
 }
-func (s *source) iterator(id *trie.ID, start []byte) (*trie.Iterator, error) {
-	t, err := trie.New(id, s.nodes)
+
+// iterator walks the leaves in [start, end). A nil bound is open.
+func (v sourceView) iterator(id *trie.ID, start, end []byte) (*trie.Iterator, error) {
+	t, err := trie.New(id, v.nodes)
 	if err != nil {
 		return nil, err
 	}
-	it, err := t.NodeIterator(start)
+	it, err := t.NodeIteratorWithRange(start, end)
 	if err != nil {
 		return nil, err
 	}

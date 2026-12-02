@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/json/v2"
 	"errors"
+	"fmt"
 	"io"
 	"math/big"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"testing/iotest"
 
@@ -118,4 +120,48 @@ func TestLogOptionalTimestamp(t *testing.T) {
 			t.Fatalf("accepted invalid timestamp %s", value)
 		}
 	}
+}
+
+func BenchmarkDecodeLog(b *testing.B) {
+	raw := []byte(`{"address":"0xdeaddeaddeaddeaddeaddeaddeaddeaddead0000","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x0000000000000000000000000000000000000000000000000000000000000001","0x0000000000000000000000000000000000000000000000000000000000000002"],"data":"0x0000000000000000000000000000000000000000000000000000000000000003","blockNumber":"0x10","transactionHash":"0x0000000000000000000000000000000000000000000000000000000000000004","transactionIndex":"0x0","blockHash":"0x0000000000000000000000000000000000000000000000000000000000000005","logIndex":"0x1","removed":false}`)
+	b.ReportAllocs()
+	for b.Loop() {
+		var log types.Log
+		if err := DecodeLog(bytes.NewReader(raw), &log); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// Decoder state is pooled. Concurrent decodes, including failed ones that
+// leave a partly observed field table behind, must not affect one another.
+func TestDecodeLogConcurrentReuse(t *testing.T) {
+	const template = `{"address":"0x%040x","topics":[],"data":"0x","blockNumber":"0x%x","blockHash":"0x%064x","transactionHash":"0x%064x","transactionIndex":"0x0","logIndex":"0x%x","removed":false}`
+	var wg sync.WaitGroup
+	for g := range 8 {
+		wg.Go(func() {
+			for n := range 500 {
+				id := g*1000 + n + 1
+				raw := fmt.Sprintf(template, id, id, id, id, n)
+				if n%5 == 0 {
+					// A missing required field fails after other fields were seen.
+					bad := strings.Replace(raw, `,"removed":false`, "", 1)
+					if err := DecodeLog(strings.NewReader(bad), new(types.Log)); err == nil {
+						t.Error("accepted a log without removed")
+						return
+					}
+				}
+				var log types.Log
+				if err := DecodeLog(strings.NewReader(raw), &log); err != nil {
+					t.Error(err)
+					return
+				}
+				if log.BlockNumber != uint64(id) || log.Index != uint(n) || log.Address != common.BigToAddress(big.NewInt(int64(id))) || log.BlockHash != common.BigToHash(big.NewInt(int64(id))) {
+					t.Errorf("decoded another goroutine's log: %+v", log)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
 }

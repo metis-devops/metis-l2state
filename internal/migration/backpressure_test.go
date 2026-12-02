@@ -33,7 +33,7 @@ func testFullAccountQueue(t *testing.T, mode string) {
 	var x *indexes
 	switch mode {
 	case "dump":
-		// Raw dump resolves addresses per admitted account without indexes.
+		// Raw dump resolves each address in the reader of its leaf, without indexes.
 	case "snapshot":
 		x, err = s.prepareSnapshot(t.Context(), 2, l, f.validatedEvents(t))
 	default:
@@ -73,7 +73,7 @@ func testFullAccountQueue(t *testing.T, mode string) {
 	for {
 		full := false
 		for _, stream := range streams {
-			if cap(stream.events) != streamAhead {
+			if cap(stream.events) > streamAhead {
 				t.Fatal("unbounded account queue")
 			}
 			full = full || len(stream.events) == streamAhead
@@ -275,15 +275,21 @@ func TestSlowConsumerAndWriteFailure(t *testing.T) {
 	}
 }
 
-// Account queues retain the original record-count and channel-element bounds.
-// Even if every element carried a record, queued payload bytes cannot increase.
+// Account queues retain the original element-count and channel-element bounds.
+// Whatever an element carries, a boundary record or a full storage batch,
+// queued payload bytes cannot exceed one public record per element.
 func TestAccountQueueByteBound(t *testing.T) {
 	const oldElement = 2 * unsafe.Sizeof(uintptr(0))
-	if unsafe.Sizeof(accountEvent{}) != oldElement {
+	var element accountEvent
+	if unsafe.Sizeof(element) != oldElement {
 		t.Fatal("account channel element grew")
 	}
-	if unsafe.Sizeof(accountRecord{}) > unsafe.Sizeof(statefile.Record{}) {
-		t.Fatal("queued account record exceeds original payload bound")
+	limit := unsafe.Sizeof(statefile.Record{})
+	if unsafe.Sizeof(accountRecord{}) > limit || unsafe.Sizeof(storageBatch{}) > limit || unsafe.Sizeof(accountDone{}) > limit {
+		t.Fatal("queued account payload exceeds original bound")
+	}
+	if inlineEvents > streamAhead {
+		t.Fatal("inline account queue exceeds the account queue bound")
 	}
 }
 

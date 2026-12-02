@@ -43,10 +43,18 @@ func (r *rpcBackend) chainID(ctx context.Context) (string, error) {
 	}
 	return id.ToInt().String(), nil
 }
+
+// errNoBlock reports that the RPC serves no block at a requested height. It is
+// not temporary: only a batch endpoint beyond a remembered head recovers.
+var errNoBlock = errors.New("RPC has no block at the requested height")
+
 func (r *rpcBackend) header(ctx context.Context, tag string) (*types.Header, error) {
 	var raw jsontext.Value
 	if err := r.call(ctx, &raw, "eth_getBlockByNumber", tag, false); err != nil {
 		return nil, err
+	}
+	if raw.Kind() == jsontext.KindNull {
+		return nil, fmt.Errorf("eth_getBlockByNumber %s: %w", tag, errNoBlock)
 	}
 	h, err := ethjson.DecodeHeader(bytes.NewReader(raw), false)
 	if err != nil {
