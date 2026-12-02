@@ -19,12 +19,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.2"
+          go-version: "stable"
           check-latest: true
       - name: Golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.14.0
+          version: latest
           skip-cache: true
           install-only: true
       - run: make ci-root
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.2"
+          go-version: "stable"
           check-latest: true
       - run: make test-race-root
 
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.2"
+          go-version: "stable"
           check-latest: true
           cache: false
           cache-dependency-path: "testdata/legacyintegration/go.sum"
@@ -55,13 +55,13 @@ jobs:
   cross-build:
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm]
+        os: [ubuntu-latest, ubuntu-26.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.2"
+          go-version: "stable"
           check-latest: true
       - name: Build
         run: make build
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.2"
+          go-version: "stable"
           check-latest: true
       - name: Fuzz ${{ matrix.fuzz }}
         run: go test "${{ matrix.package }}" -run '^$' -fuzz '^${{ matrix.fuzz }}$' -fuzztime 1m
@@ -97,7 +97,7 @@ jobs:
   image:
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm]
+        os: [ubuntu-latest, ubuntu-26.04-arm]
         image: [l2state, ovm-event-sync]
     runs-on: ${{ matrix.os }}
     steps:
