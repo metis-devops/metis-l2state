@@ -86,16 +86,14 @@ func (s *source) convert(ctx context.Context, x *indexes, in *inputs, workers in
 		}
 		migrated.Add(migrated, &j.value)
 	}
-	if in.audit == nil {
-		if !total.Eq(supply) {
-			return evidence, fmt.Errorf("OVM totalSupply mismatch: balances %s supply %s", total, supply)
-		}
-	} else {
+	if in.audit != nil {
 		if err := in.audit.matchAccounting(s.head.BlockNumber, common.BytesToHash(ovm.CodeHash), uint64(len(jobs)), total, supply); err != nil {
 			return evidence, err
 		}
 		evidence.AuditHeight = in.audit.Identity.To
 		evidence.AuditHash = in.audit.Identity.ToHash
+	} else if !total.Eq(supply) {
+		return evidence, fmt.Errorf("OVM totalSupply mismatch: balances %s supply %s", total, supply)
 	}
 	if !new(uint256.Int).Add(migrated, remaining).Eq(total) {
 		return evidence, errors.New("conversion conservation mismatch")

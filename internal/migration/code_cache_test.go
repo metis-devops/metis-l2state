@@ -184,12 +184,16 @@ func TestCodeReadOverlapsSameAccountStorage(t *testing.T) {
 			must(t, s.nodes.Close())
 			s.nodes = triedb.NewDatabase(s.db, triedb.HashDefaults)
 			l := make(limiter, 2)
-			done := make(chan error, 1)
+			done := make(chan struct{})
+			var walkErr error
 			go func() {
-				_, err := s.walkWithPolicy(ctx, 2, l, nil, nil, nil, func(statefile.Record) error { return nil }, rawSource)
-				done <- err
+				defer close(done)
+				_, walkErr = s.walkWithPolicy(ctx, 2, l, nil, nil, nil, func(statefile.Record) error { return nil }, rawSource)
 			}()
-			defer func() { cancel(); <-done }()
+			defer func() {
+				cancel()
+				<-done
+			}()
 			select {
 			case <-db.entered:
 			case <-ctx.Done():
@@ -212,14 +216,13 @@ func TestCodeReadOverlapsSameAccountStorage(t *testing.T) {
 			} else {
 				close(db.release)
 			}
-			err = <-done
-			done <- err // allow deferred join on all assertion paths
+			<-done
 			if cancelRun {
-				if !errors.Is(err, context.Canceled) {
-					t.Fatal(err)
+				if !errors.Is(walkErr, context.Canceled) {
+					t.Fatal(walkErr)
 				}
 			} else {
-				must(t, err)
+				must(t, walkErr)
 			}
 			if len(l) != 0 {
 				t.Fatal("leaked permits")
