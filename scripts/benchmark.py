@@ -111,6 +111,8 @@ def main():
                         help="exercise overlay collection with an unchanged existing account")
     parser.add_argument("--pairs", type=int, default=6)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--current-arg", action="append", default=[],
+                        help="extra CLI argument for current binaries only, e.g. --current-arg=--readers=4; repeatable")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if not 10 <= args.code_bytes <= 1 << 20:
@@ -169,6 +171,8 @@ def main():
                            "--workers", str(args.workers), "--cache-mb", "64", "--handles", "64", "--quiet"]
                 if name.startswith("current-"):
                     command += ["--code-cache", name.removeprefix("current-")]
+                if name != "baseline":
+                    command += args.current_arg
                 if args.command == "migrate":
                     command += ["--wrapped-ether-code", str(ROOT / "internal/migration/testdata/wrapped.hex")]
                 if args.command == "migrate" and (name != "baseline" or args.baseline_events):
@@ -216,7 +220,8 @@ def main():
             raise RuntimeError("source database changed")
         result = dict(command=args.command, source_before=source_before, source_after=source_after, accounts=args.accounts, distinct_codes=args.codes, code_bytes=args.code_bytes, noop_alloc=args.noop_alloc, storage_contracts=args.storage_contracts, storage_slots=args.storage_slots, storage_alloc=args.storage_alloc,
                       alloc_sha256=hashlib.sha256(alloc.read_bytes()).hexdigest() if args.noop_alloc or args.storage_alloc else None,
-                      workers=args.workers, compression=args.compression, platform=platform.platform(), observations=observations,
+                      workers=args.workers, compression=args.compression, current_args=args.current_arg,
+                      platform=platform.platform(), observations=observations,
                       binary_sha256={name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in programs.items()},
                       comparison=args.compare, code_cache=args.code_cache,
                       event_json_sha256=hashlib.sha256((fixture / "events.json").read_bytes()).hexdigest(),

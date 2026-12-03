@@ -1,9 +1,2539 @@
 {
-  "verification": "expected checkpoint bytes and strict ReadFile outside Go benchmark timer",
-  "samples": 36,
-  "checkpoint_sha256": {
-    "empty": "cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051",
-    "sparse": "7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00",
-    "dense": "454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10"
+  "migration_and_dump": {
+    "source_before": {
+      "sha256": "5aecee740e6ee1afcbabeaa44b2c0d29795d0584cd6b14cb725e04972518d28f",
+      "files": [
+        {
+          "path": "000002.log",
+          "size": 1578197,
+          "sha256": "ea39df5a7be181e31cb87be460380428a5c34dbad82dd4224ee446db91e5f6a2"
+        },
+        {
+          "path": "000003.ldb",
+          "size": 3270776,
+          "sha256": "6f85deeb4b66c555e62b73ec3c438f1859a27c786233be345fc5215609409d45"
+        },
+        {
+          "path": "CURRENT",
+          "size": 16,
+          "sha256": "179aee986b08dd1c9b42165766a9f86be710e30d130c79ff234c4f8fbfb85f76"
+        },
+        {
+          "path": "LOCK",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "LOG",
+          "size": 758,
+          "sha256": "dc2ba526524fb582f4ce18467c78ac5f27da7b232c1b481afc0ad6d1bdae58e7"
+        },
+        {
+          "path": "MANIFEST-000000",
+          "size": 158,
+          "sha256": "8e4df8e7e364caa8b086159557a51894b630cff01a857521fea6a90501a6ad82"
+        }
+      ]
+    },
+    "source_after": {
+      "sha256": "5aecee740e6ee1afcbabeaa44b2c0d29795d0584cd6b14cb725e04972518d28f",
+      "files": [
+        {
+          "path": "000002.log",
+          "size": 1578197,
+          "sha256": "ea39df5a7be181e31cb87be460380428a5c34dbad82dd4224ee446db91e5f6a2"
+        },
+        {
+          "path": "000003.ldb",
+          "size": 3270776,
+          "sha256": "6f85deeb4b66c555e62b73ec3c438f1859a27c786233be345fc5215609409d45"
+        },
+        {
+          "path": "CURRENT",
+          "size": 16,
+          "sha256": "179aee986b08dd1c9b42165766a9f86be710e30d130c79ff234c4f8fbfb85f76"
+        },
+        {
+          "path": "LOCK",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "LOG",
+          "size": 758,
+          "sha256": "dc2ba526524fb582f4ce18467c78ac5f27da7b232c1b481afc0ad6d1bdae58e7"
+        },
+        {
+          "path": "MANIFEST-000000",
+          "size": 158,
+          "sha256": "8e4df8e7e364caa8b086159557a51894b630cff01a857521fea6a90501a6ad82"
+        }
+      ]
+    },
+    "event_json_sha256": "984ee90987e599107b697acf521b22258d8a58655dc8d92da0a041e668015f8a",
+    "scenarios": {
+      "empty": {},
+      "noop": {
+        "0x0000000000000000000000000000000000000103": {},
+        "0x0000000000000000000000000000000000000098": {
+          "storage": {}
+        }
+      },
+      "split": {
+        "0x0000000000000000000000000000000000000102": {
+          "code": "0x"
+        },
+        "0x0000000000000000000000000000000000000103": {
+          "code": "0x60026000"
+        },
+        "0x0000000000000000000000000000000000000099": {
+          "code": "0x60026000"
+        },
+        "0x0000000000000000000000000000000000000098": {
+          "balance": "0x0",
+          "storage": {
+            "0x01": "0x00"
+          }
+        }
+      },
+      "retain-overlay": {
+        "0x0000000000000000000000000000000000000101": {
+          "balance": "0x0",
+          "nonce": "0x0",
+          "code": "0x"
+        },
+        "0x0000000000000000000000000000000000000103": {
+          "code": "0x600300",
+          "storage": {
+            "0x01": "0x23"
+          }
+        }
+      },
+      "retain-only": null
+    },
+    "retain_address": "0x0000000000000000000000000000000000000103",
+    "accounts": 10000,
+    "comparison": "bytes",
+    "binary_sha256": {
+      "baseline": "f7282d8b7833ca4c2d56bd5de6790eb2d579d1d4b942d3647624500dcbe46849",
+      "current-memory": "a7d962e9f06fd940df0181b815d44a373cd8a3b6f5294875e4a6d6e3f0209404",
+      "current-none": "a7d962e9f06fd940df0181b815d44a373cd8a3b6f5294875e4a6d6e3f0209404"
+    },
+    "verifier_sha256": {
+      "baseline": "c23ccb2d9ee1008f8515cff31548de8cff9d80a3d2e7c872f25707ddb40c344a",
+      "current-memory": "02758e38236cc720b6f4a7de9ca586fb2d2c91c726244f4c78eba4b92d06ce5e",
+      "current-none": "02758e38236cc720b6f4a7de9ca586fb2d2c91c726244f4c78eba4b92d06ce5e"
+    },
+    "observations": [
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "812996aa424bd06887f1640a78665660cc0159739aed16f1fba34fe6ee2a8162",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "empty",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "eb2cf4fd250cbc071aadb5f836c72c4a3416a70aa54bc7929d1c681bcb063de3",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "3a26f0628928a02c46647c0fa7045e5a80859a3cccd28d1b5e847a76e7ba6c51",
+        "artifact_bytes": 303374
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "noop",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+        "independently_verified": true,
+        "artifact_sha256": "a9496bdb8df2922241e64c4d38d0b511e6e9639140f40bb96b277212a1a0b266",
+        "artifact_bytes": 21867
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "0f7bc6e8d7ff90afd6f5804905244b9baa6bc0e2094553d3ee2bab09858c0745",
+        "artifact_bytes": 303433
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "split",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0xc9c421fe0ef7d09d5ceba250250da8e233d8b2fcecce4df0db744ecb8d6165ea",
+          "FinalStateRoot": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+          "Counts": {
+            "Accounts": 10006,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 3,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10044",
+            "RemainingSupply": "22",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 1,
+            "RetainedContracts": 1,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x5361edd67000112671a25e7eca9a93e73c15abb80ec062caf306bd1fbd5d48bd",
+        "independently_verified": true,
+        "artifact_sha256": "95085f38249280cd499ffec87642b88c96b73c3188b3a0d37ddd40b272206c5d",
+        "artifact_bytes": 21961
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "8eff2681c246ada5f6a31a111662b2e67b95b6bb81af4bda5d706b0940467c7e",
+        "artifact_bytes": 303556
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-overlay",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 5,
+            "Codes": 3,
+            "CodeBytes": 1951
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x36d2fd65d762128f14121fb1011353b9c8858f0b5ea40cb01bca914df58a7e03",
+        "independently_verified": true,
+        "artifact_sha256": "c4d5191344a787b70be4f849dba71ea0ac543785e845ad43cbf98a42acba59be",
+        "artifact_bytes": 22118
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "none",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "d9f921805d3bd2c13d1a3b478b1b9ccfe7e4ea8272271e63e608a1af877a6392",
+        "artifact_bytes": 303410
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 2,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "baseline",
+        "encoding": "baseline",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-memory",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      },
+      {
+        "scenario": "retain-only",
+        "codec": "zstd",
+        "workers": 8,
+        "implementation": "current-none",
+        "encoding": "current",
+        "summary": {
+          "SourceRoot": "0x855bd243bec08a082e3d6ceb42ab2803e6942cb29590301894ebee560f84169e",
+          "ConvertedStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "FinalStateRoot": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+          "Counts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "ConvertedCounts": {
+            "Accounts": 10004,
+            "StorageSlots": 4,
+            "Codes": 2,
+            "CodeBytes": 1948
+          },
+          "Conversion": {
+            "OriginalSupply": "10066",
+            "BalanceSum": "10066",
+            "MigratedNative": "10011",
+            "RemainingSupply": "55",
+            "SelfBalance": "0",
+            "EOAs": 10001,
+            "ConvertedContracts": 0,
+            "RetainedContracts": 2,
+            "AuditHeight": 0,
+            "AuditHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "final_root": "0x8ba32335b87e00132a75a004be6a13139a4996958f9b860d84a8e9cc79ff21b2",
+        "independently_verified": true,
+        "artifact_sha256": "9019c52d479de35470dcf7ba9c1972bbc45c5de120878b96d865b698dd438199",
+        "artifact_bytes": 21899
+      }
+    ]
+  },
+  "ovm_event_sync": {
+    "verification": "expected checkpoint bytes and strict ReadFile outside Go benchmark timer",
+    "samples": 36,
+    "checkpoint_sha256": {
+      "empty": "cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051",
+      "sparse": "7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00",
+      "dense": "454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10"
+    }
   }
 }

@@ -69,7 +69,7 @@ func migrateCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	f.StringVar(&o.RetainList, "ovm-erc20-retain-list", "", "optional source-contract retain list")
 	f.StringVar(&o.Alloc, "ovm-genesis-alloc", "", "optional post-conversion GenesisAlloc overlay")
 	f.StringVar(&o.AuditSummary, "ovm-audit-summary", "", "optional mvm v1 audit; canonical evidence must exist in hot DB")
-	quiet := commonFlags(f, &o.Compression, &o.Workers, &o.CacheMB, &o.Handles)
+	quiet, blockCache := commonFlags(f, &o.Compression, &o.Workers, &o.CacheMB, &o.Handles, &o.Readers)
 	if err := f.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -79,9 +79,13 @@ func migrateCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	if f.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
 	}
+	if o.Readers == 0 {
+		return errExplicitZeroReaders
+	}
 	if !*quiet {
 		o.Progress = stderr
 	}
+	o.DisableBlockCache = !*blockCache
 	result, err := migration.Migrate(ctx, o)
 	if err != nil {
 		return err
@@ -89,12 +93,18 @@ func migrateCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	return strictio.WriteJSON(stdout, result)
 }
 
-func commonFlags(f *flag.FlagSet, compression *string, workers, cache, handles *int) *bool {
+// errExplicitZeroReaders rejects --readers=0. The flag defaults to one, so a
+// zero comes from the command line; the Go options keep zero as their default.
+var errExplicitZeroReaders = errors.New("readers must be between 1 and 16")
+
+func commonFlags(f *flag.FlagSet, compression *string, workers, cache, handles, readers *int) (quiet, blockCache *bool) {
 	f.StringVar(compression, "compression", "zstd", "zstd or none")
 	f.IntVar(workers, "workers", max(2, min(runtime.NumCPU(), 16)), "global workers, 2..16")
-	f.IntVar(cache, "cache-mb", 512, "source LevelDB cache MiB (not an RSS limit)")
-	f.IntVar(handles, "handles", 256, "source LevelDB open-file allowance")
-	return f.Bool("quiet", false, "disable progress on stderr")
+	f.IntVar(cache, "cache-mb", 512, "source LevelDB block cache MiB, shared by all readers (not an RSS limit)")
+	f.IntVar(handles, "handles", 0, "source LevelDB open-file allowance per reader; 0 covers every table within the descriptor limit")
+	f.IntVar(readers, "readers", 1, "independent read-only source handles, 1..16")
+	blockCache = f.Bool("block-cache", true, "share index, filter and data blocks in the block cache; false pins index and filter blocks per open table and needs handles covering every table")
+	return f.Bool("quiet", false, "disable progress on stderr"), blockCache
 }
 
 func dumpCommand(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -104,7 +114,7 @@ func dumpCommand(ctx context.Context, args []string, stdout, stderr io.Writer) e
 	f.StringVar(&o.CodeCache, "code-cache", migration.CodeCacheNone, "retain source bytecode: memory or none")
 	f.StringVar(&o.Source, "source-chaindata", "", "stopped l2geth hot LevelDB")
 	f.StringVar(&o.Output, "out", "", "new binary state file")
-	quiet := commonFlags(f, &o.Compression, &o.Workers, &o.CacheMB, &o.Handles)
+	quiet, blockCache := commonFlags(f, &o.Compression, &o.Workers, &o.CacheMB, &o.Handles, &o.Readers)
 	if err := f.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -114,9 +124,13 @@ func dumpCommand(ctx context.Context, args []string, stdout, stderr io.Writer) e
 	if f.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
 	}
+	if o.Readers == 0 {
+		return errExplicitZeroReaders
+	}
 	if !*quiet {
 		o.Progress = stderr
 	}
+	o.DisableBlockCache = !*blockCache
 	result, err := migration.Dump(ctx, o)
 	if err != nil {
 		return err

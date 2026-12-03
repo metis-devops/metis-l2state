@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
@@ -247,7 +248,12 @@ func TestRepeatedAddressEvidenceRemainsStrict(t *testing.T) {
 	x := newIndexes()
 	h := crypto.Keccak256Hash(eoa[:])
 	key := append([]byte(preimageKeyPrefix), h[:]...)
-	must(t, x.preimage(key, eoa[:]))
+	evidence, accepted, err := inspectPreimage(key, eoa[:])
+	must(t, err)
+	if !accepted {
+		t.Fatal("address preimage not accepted")
+	}
+	must(t, x.addEvidence(evidence))
 	must(t, x.addAddress(eoa))
 	a := ovmevents.Allowance{Owner: eoa, Spender: automatic}
 	must(t, x.addAllowance(a))
@@ -255,7 +261,7 @@ func TestRepeatedAddressEvidenceRemainsStrict(t *testing.T) {
 	if len(x.addresses) != 2 || len(x.balances) != 2 || x.balances[balanceKey(eoa)] != eoa {
 		t.Fatal("duplicate evidence changed identity maps")
 	}
-	if err := x.preimage(key, ordinary[:]); err == nil {
+	if _, _, err := inspectPreimage(key, ordinary[:]); err == nil {
 		t.Fatal("cached address bypassed preimage validation")
 	}
 	a.Owner = manual
@@ -273,5 +279,16 @@ func TestRepeatedAddressEvidenceRemainsStrict(t *testing.T) {
 	}
 	if len(y.addresses) != 0 {
 		t.Fatal("failed insertion published a partial identity")
+	}
+}
+
+// The derived key must stay the keccak chain of balances[address] at slot 0.
+func TestBalanceKeyMatchesMappingLayout(t *testing.T) {
+	for n := range 64 {
+		a := common.BigToAddress(new(big.Int).Lsh(big.NewInt(int64(n*7919+1)), uint(n*2)))
+		want := crypto.Keccak256Hash(crypto.Keccak256(common.LeftPadBytes(a[:], 32), make([]byte, 32)))
+		if got := balanceKey(a); got != want {
+			t.Fatalf("%d: %s, want %s", n, got, want)
+		}
 	}
 }

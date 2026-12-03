@@ -30,7 +30,15 @@ type Options struct {
 	Compression                                       string
 	CodeCache                                         string
 	Workers, CacheMB, Handles                         int
-	Progress                                          io.Writer
+	// Readers is the number of independent read-only source handles. CacheMB
+	// is shared between them; Handles applies to each. Zero Handles covers
+	// every source table within the process descriptor limit.
+	Readers int
+	// DisableBlockCache pins index and filter blocks in every open table
+	// instead of sharing the block cache. It requires Handles to cover every
+	// source table.
+	DisableBlockCache bool
+	Progress          io.Writer
 }
 
 // Result reports the Writer-validated, synced and published file.
@@ -59,17 +67,18 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 	if err != nil {
 		return result, err
 	}
-	s, err := openSource(o.Source, o.CacheMB, o.Handles)
+	s, err := openConfiguredSource(o, log)
 	if err != nil {
 		return result, err
 	}
+	clock := newPhaseClock(log)
 	s.codeCache = o.CodeCache
 	session := exportSession{source: s}
 	defer func() { retErr = errors.Join(retErr, session.abort()) }()
 	if err := s.validateAudit(in.audit); err != nil {
 		return result, err
 	}
-	p, err := newPublication(o.Source, o.Output)
+	p, err := newPublication(s.dir, o.Output)
 	if err != nil {
 		return result, err
 	}
@@ -81,6 +90,7 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 		return result, err
 	}
 	in.events = nil
+	clock.completed(s, "validate_source", "accounts", s.memory.accounts.Len())
 	x.metadata.ToolVersion = version.ToolVersion
 	x.metadata.Inputs = in.digests()
 	log.Info("Converting OVM balances", "phase", "convert_ovm")
@@ -88,6 +98,7 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 	if err != nil {
 		return result, err
 	}
+	clock.completed(s, "convert_ovm")
 	w, err := statefile.NewWriter(ctx, p.file, s.header, x.metadata, o.Compression)
 	if err != nil {
 		return result, err
@@ -101,6 +112,7 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 	if err := s.writeCodes(ctx, in, &walk, w); err != nil {
 		return result, err
 	}
+	clock.completed(s, "write_state", "accounts", walk.counts.Accounts, "storage_slots", walk.counts.StorageSlots)
 	summary := statefile.Summary{SourceRoot: s.head.StateRoot, ConvertedStateRoot: walk.convertedRoot, FinalStateRoot: walk.finalRoot, Counts: walk.counts, ConvertedCounts: walk.convertedCounts, Conversion: evidence}
 	if err := session.finish(ctx, summary); err != nil {
 		return result, err
@@ -216,7 +228,8 @@ func (s *source) writeCode(h common.Hash, use codeUse, overrides map[common.Hash
 }
 func startProgress(ctx context.Context, out io.Writer) (*slog.Logger, func()) {
 	if out == nil {
-		out = io.Discard
+		// Nothing reads the resource samples; skip their stop-the-world reads.
+		return slog.New(slog.DiscardHandler), func() {}
 	}
 	logger := slog.New(slog.NewTextHandler(out, nil))
 	done := make(chan struct{})
@@ -250,11 +263,15 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.CacheMB == 0 {
 		o.CacheMB = 512
 	}
-	if o.Handles == 0 {
-		o.Handles = 256
+	if o.Readers == 0 {
+		o.Readers = 1
 	}
-	if o.CacheMB < 1 || o.Handles < 1 {
-		return o, errors.New("cache and handles must be positive")
+	// Zero handles selects an automatic allowance once the source is known.
+	if o.CacheMB < 1 || o.Handles < 0 {
+		return o, errors.New("cache must be positive and handles must not be negative")
+	}
+	if o.Readers < 1 || o.Readers > 16 {
+		return o, errors.New("readers must be between 1 and 16")
 	}
 	if o.Compression == "" {
 		o.Compression = statefile.CompressionZstd

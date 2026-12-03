@@ -49,6 +49,9 @@ func TestProductionWalkEntrypointsRejectInvalidPlans(t *testing.T) {
 		{plan: walkPlan{mode: validateSource}, write: write},
 		{plan: walkPlan{mode: overlayState, policy: rawSource}, alloc: map[common.Hash]*accountPatch{{}: {}}, write: write},
 		{plan: walkPlan{mode: convertState, policy: rawSource, reuseSource: true}, write: write},
+		// Consuming output drains a snapshot; without one there is nothing to drain.
+		{plan: walkPlan{mode: convertState, policy: rawSource, consume: true}, write: write},
+		{plan: walkPlan{mode: convertState, consume: true}, indexes: &indexes{}, write: write},
 	} {
 		if _, err := s.runWalk(t.Context(), 2, make(limiter, 2), r); err == nil {
 			t.Fatal("accepted invalid execution plan")
@@ -82,7 +85,7 @@ func TestExportSessionSourceCloseFailurePreventsPublication(t *testing.T) {
 	f, _ := newDumpFixture(t, 3)
 	s, err := openSource(f.source, 16, 16)
 	must(t, err)
-	p, err := newPublication(f.source, filepath.Join(t.TempDir(), "out"))
+	p, err := newPublication(s.dir, filepath.Join(t.TempDir(), "out"))
 	must(t, err)
 	fault := errors.New("source close failed")
 	db := &sourceFaultDB{Database: s.db, closeErr: fault}

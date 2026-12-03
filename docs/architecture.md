@@ -1,7 +1,7 @@
 # Migration architecture
 
 `internal/migration` owns OVM migration and original-state dumping. `statefile` is an independently
-importable stream codec and verifier. The root module uses geth v1.17.8; the
+importable stream codec and verifier. The root module uses geth v1.17.10; the
 separate integration module uses pinned l2geth and never imports the root module.
 
 1. Open source through the strict read-only LevelDB adapter. Validate LastBlock,
@@ -55,26 +55,33 @@ OVM balance-slot, allowance or membership maps, and does not seed the OVM_ETH
 address or read event/audit/alloc/runtime inputs.
 
 A single raw-source walk validates accounts, storage, code and addresses while
-emitting original state into an unpublished temporary file. After bounded account
-admission, each account worker performs exactly one source Get for
-`secure-key- || accountHash`, requires a 20-byte address and verifies its Keccak
-hash against the account trie key. Missing, empty, wrong-length or mismatched
-preimages and database read errors fail closed. No namespace scan, address map,
-external fallback or validation proof is used. Unreferenced preimages (including
-malformed records) are not inspected. The address lives only in the active account
-and its bounded output queue. The global limiter covers the point read and is
-released before emitting records or waiting on queues. Dump reuses one LevelDB
-Snapshot for these address queries, avoiding per-query acquisition/release of the
-global snapshot reference. This handle pins only a read sequence; it does not
-copy state or retain addresses. It is released after workers join and before the
-source database closes, including failure/cancellation paths. Trie and code reads
-retain their ordinary DB path. Migration does not acquire this handle.
+emitting original state into an unpublished temporary file. The goroutine that
+reads an account leaf performs exactly one source Get for
+`secure-key- || accountHash` before it queues the leaf, requires a 20-byte
+address and verifies its Keccak hash against the account trie key. Missing,
+empty, wrong-length or mismatched preimages and database read errors fail
+closed. No namespace scan, address map, external fallback or validation proof is
+used. Unreferenced preimages (including malformed records) are not inspected.
+The address travels with its leaf: it lives only in the leaf walk's bounded
+buffers, the active account and its bounded output queue. Resolved addresses
+waiting for admission are therefore bounded: the 1,025 leaves of the initial
+probe, then at most `2 * workers * 512 + 64` leaves (the range queues and the
+batch being admitted). The point reads of a range share the worker permit of
+its reader, which is released before sending or waiting on queues; no account
+takes a worker for its lookup alone. A failing lookup stops the whole walk at
+once, also while admission waits for the window. Dump reuses one LevelDB
+Snapshot per source handle for these address queries, avoiding per-query
+acquisition/release of the global snapshot reference. A snapshot pins only a read
+sequence; it does not copy state or retain addresses. Every snapshot is released
+after workers join and before its database closes, including failure/cancellation
+paths. Trie and code reads retain their ordinary DB path. Migration does not
+acquire these snapshots.
 
 Native balances are accepted. The walk reconstructs source storage/account roots,
 while Writer independently reconstructs output roots. No conversion or alloc
 patches are applied, and the ordered bounded queues are unchanged. Code is resolved
 from the source without overrides and deduplicated. Large storage still uses its
-bounded threshold probe before partition traversal, and code is hash-checked during
+bounded threshold probe before range traversal, and code is hash-checked during
 traversal and, in the default `--code-cache=none` mode, read again for output.
 `--code-cache=memory` retains deduplicated bytecode for output. Single-pass therefore does not mean reading
 every database key exactly once. Errors discovered after writing begins discard
@@ -92,22 +99,90 @@ state using the separately pinned legacy module.
 
 ## Concurrency and memory
 
-Account and large-storage traversals split the first trie nibble into 16 ranges.
-Every source iterator is goroutine-exclusive. The shared worker limiter covers
-iterator advancement and index work, and is released before sending or waiting.
-An ordered account admission window permits at most `2 * workers` in-flight
-accounts. The earliest account is always admitted before later accounts.
+The account trie and every storage trie are walked the same way. One permit
+covers a sequential probe of the first 1025 leaves; a trie that ends inside the
+probe starts no goroutine. Otherwise the probed leaves are visited as they are
+and the walk continues behind the last probed key as consecutive key ranges.
+At most `2 * workers` ranges are admitted at a time, in key order, and the
+consumer drains them in that order. Each range owns one goroutine-exclusive
+iterator and one queue of at most 512 leaves, delivered in batches of 64, so
+ranges behind the one being drained are read meanwhile. Ranges are sized for
+384 leaves from the leaf density consumed so far (the denser of the overall and
+the most recent range; consecutive empty ranges double the width). Sizing
+decides only how much of a range fits its queue: a range holding more than 512
+leaves parks its producer, without a permit, until the consumer reaches it, and
+the visited leaves and their order never depend on it. Leaves are decoded by
+the reading goroutine: storage words into fixed-size hashes, accounts into
+owned values (account RLP is at most 110 bytes). The first failure of the
+account walk's range readers is recorded for the whole run when it happens,
+not when the consumer next returns.
 
-Each partition queue has 64 bounded leaves (account RLP at most 110 bytes; storage
-words at most 32 bytes after decoding), and each account output queue has 64
-fixed-size state events. Channel elements remain two pointers; queued records
-omit the public code/footer fields, reducing payload size without changing the
-64-record cap or the `2 * workers` admission window. Code records never enter
-these queues. Storage up to
-1024 slots uses a bounded probe; the 1025th discards the probe and starts ranged
-iteration before emitting anything. Probe words are stored as fixed-size hashes,
-without a separately allocated slice per value. Migration retains full storage in the snapshot; the queues and temporary
-probe remain bounded. Dump retains no full-state snapshot.
+The shared worker limiter covers opening and advancing iterators, decoding and
+index work, and is released before sending or waiting. A visitor that cancels
+the walk is not called again, for probed or for buffered leaves. An ordered account admission window
+permits at most `2 * workers` in-flight accounts. The earliest account is
+always admitted before later accounts.
+
+Each account output queue has at most 64 fixed-size events. An event is a
+two-word interface holding a boundary record, a batch of at most 8 consecutive
+storage words, or the account's completion or drain barrier. Queued records
+omit the public code/footer fields, and a full storage batch is no larger than
+one public record, so the payload bound of 64 public records per queue and the
+`2 * workers` admission window are unchanged. Any other event first flushes the
+pending storage words, which preserves record order. An account that has no
+pending code and no storage to read, patch or drain is processed by the
+admitting goroutine into a three-event queue; it never waits on a permit, a
+queue or a child. Its address is already known: from the index for a migration,
+from its own leaf for a dump. Code records never enter these queues.
+Migration retains full storage in the snapshot; the queues and the probe remain
+bounded. Dump retains no full-state snapshot.
+
+The preimage namespace is read by 16 shards split on the first nibble of the
+hashed key. Each shard owns one iterator, verifies every record's Keccak hash
+while holding a permit and passes accepted addresses, in bounded batches, to
+the single goroutine that owns the identity maps. A key too short to carry a
+nibble belongs to the first shard, so it is still inspected exactly once.
+Sequential scans do not fill the block cache.
+
+A source can be opened as several independent read-only handles (`--readers`).
+goleveldb takes a shared lock for read-only opens and serializes part of every
+read on per-handle locks, so handles scale where goroutines on one handle do
+not. Work stays on one handle by identity: range index, account hash, code
+hash or shard.
+
+A run pins its source directory before it sizes or opens a handle, whatever
+their number: the operator's path is resolved once and the directory is held
+open, so its file identity cannot be reused. The table count that sizes the handles is read from
+that open directory, a count that fails stops the run, and every handle is
+opened on it. The path must still name the pinned directory after every open,
+and every further handle must read the first handle's canonical head and
+header. The output guard takes the pinned directory too: an output whose
+parent directories include it, compared by file identity, is refused before
+anything is created, even when the operator's path names another directory by
+then. The output's parent is opened once as well. On Linux and macOS the
+check climbs from that open directory through each directory's own parent
+entry, so no name is resolved on the way, and the partial file is created,
+renamed and removed, and the directory synced, through that handle: the
+directory that was checked is the one every later step works in. Windows
+creates and removes the partial file through the handle, but walks the
+directory's name for the check and renames by name; other platforms have no
+no-replace rename and cannot publish. Paths are resolved the way the
+operating system opens them: on Linux and macOS `..` after a symlink is the
+parent of the directory the symlink leads to. The check follows the directory tree,
+so it does not recognize a directory below the source that is mounted at
+another path, and it cannot hold against a process that moves directories
+inside the source while it runs; such a process can write into the source by
+itself.
+
+Every handle has its own table cache. The automatic allowance covers every
+table when the descriptor limit, less a fixed reserve and divided between the
+handles, permits; fewer than 16 open files per handle is rejected. Only a
+limit the platform cannot report leaves the allowance to the table count. The block
+cache budget is a total, divided between the handles in whole mebibytes. With
+`--block-cache=false` an open table pins its index and filter blocks instead of
+sharing the block cache LRU, which requires the open-file allowance to cover
+every table and to fit the descriptor budget, and is rejected otherwise. All
+of these are read-only open options; output bytes never depend on them.
 
 Fixed record encoding/decoding reuses per-reader/writer scratch. Returned records
 still own their contents, including short code and balances. Storage trie RLP is
@@ -117,14 +192,19 @@ restores full values before validation. Nonempty storage roots remain explicit.
 Canonical variable-length record headers are included verbatim in the checksum.
 
 Migration uses Writer's default encoder ownership, with no readback scratch
-handoff. Close/abort clear codec references and block buffers. The statefile
-package's optional operation-local cache remains available to internal callers
-that use it; compression options and semantic validation are unchanged. There is no global cache or forced GC.
+handoff. Writer reuses one buffer for raw and one for compressed block bytes;
+Reader reuses one each for the stored, decoded and recompressed bytes of the
+block it is consuming. A code record is framed as its hash followed by its
+bytes without joining them first. Close/abort clear codec references and block
+buffers. Compression options and semantic validation are unchanged. There is
+no global cache or forced GC.
 
 Migration uses an account B+ tree and one storage B+ tree per account. Leaves
 store inline hash/value entries (account values are pointers to owned accounts);
 branches hold at most 32 children and their upper bounds. Leaf capacity grows
 from one entry to at most 128, avoiding a full leaf allocation for tiny storage.
+Once sorted capture has appended 8192 entries to a tree, its further leaves are
+allocated at full capacity: one leaf of slack is then under two percent.
 Sorted capture appends along the right spine and fills completed nodes; it never
 materializes the complete key set. Conversion supports lookup, replacement,
 insertion/splitting and deletion. Empty nodes are pruned and single-child roots
@@ -139,7 +219,11 @@ accounts may still own storage. Readers return owned scalar values. After source
 validation/accounting and conversion join, output acquires exclusive ownership.
 The account scheduler drains leaves and passes each account directly to its worker;
 workers never query the account tree concurrently with its destruction. Admission
-remains bounded to `2 * workers` accounts, each with a 64-event queue.
+remains bounded to `2 * workers` accounts, each with a queue of at most 64 events.
+A stage without a patch shares the previous stage's account value; only a
+patched stage owns a copy, and the source account is never written. Holder
+classification reads code references directly from the snapshot in bounded
+chunks, before any mutation.
 
 Storage is drained in leaves of at most 128 entries. After processing each leaf,
 the worker queues a barrier behind all emitted records and waits without holding
@@ -226,7 +310,18 @@ and relationships; protocol constants stay in code and allowance trie keys are
 derived from owner/spender. Members are a unique address sequence without per-member
 positions; each still originates from a validated nonzero Transfer log. The
 set's canonical boundary is the checkpoint genesis and progress. One loop owns
-its relationship maps and slices. Logs are ordered by block number and log index;
+its relationship maps and slices. The loop asks for the chain head only when
+the last reported head no longer covers a full batch; the head merely bounds a
+batch, whose boundary headers are still verified. If the RPC serves no block
+at the endpoint of a batch bounded by a remembered head, the head is asked for
+once more and a lower head shrinks the batch, which then runs all of its
+checks again; every other failure, a reorg above all, stops the batch as
+before. The checkpoint is confirmed at the start of every batch, before a due
+flush can save it, and again after the logs. Every head request is preceded by
+a confirmation, so are polls that find nothing to fetch, and completion
+confirms once more before the final flush. After a range limit the reduced
+batch size is kept; it doubles after every eight accepted batches until the
+configured size returns. Logs are ordered by block number and log index;
 batch-local maps deduplicate and slices retain first occurrences. Only after full
 batch validation and the reorg check are those slices appended to the checkpoint
 and progress advanced. Network retries preserve that prefix, while

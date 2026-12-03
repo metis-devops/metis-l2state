@@ -2,8 +2,11 @@
 
 package migration
 
-import "errors"
+import (
+	"errors"
+	"os"
+)
 
-func renameNoReplace(string, string) error {
+func renameNoReplace(*os.File, string, string) error {
 	return errors.New("atomic no-replace file publication is unsupported on this platform")
 }

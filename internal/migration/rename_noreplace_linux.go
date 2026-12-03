@@ -2,8 +2,18 @@
 
 package migration
 
-import "golang.org/x/sys/unix"
+import (
+	"os"
+	"runtime"
 
-func renameNoReplace(oldPath, newPath string) error {
-	return unix.Renameat2(unix.AT_FDCWD, oldPath, unix.AT_FDCWD, newPath, unix.RENAME_NOREPLACE)
+	"golang.org/x/sys/unix"
+)
+
+// renameNoReplace renames oldName to newName inside the open directory dir.
+// Both names are resolved from its descriptor, so the file stays in that
+// directory.
+func renameNoReplace(dir *os.File, oldName, newName string) error {
+	defer runtime.KeepAlive(dir)
+	fd := int(dir.Fd())
+	return unix.Renameat2(fd, oldName, fd, newName, unix.RENAME_NOREPLACE)
 }
