@@ -79,6 +79,9 @@ func migrateCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	if f.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
 	}
+	if o.Readers == 0 {
+		return errExplicitZeroReaders
+	}
 	if !*quiet {
 		o.Progress = stderr
 	}
@@ -89,6 +92,10 @@ func migrateCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 	}
 	return strictio.WriteJSON(stdout, result)
 }
+
+// errExplicitZeroReaders rejects --readers=0. The flag defaults to one, so a
+// zero comes from the command line; the Go options keep zero as their default.
+var errExplicitZeroReaders = errors.New("readers must be between 1 and 16")
 
 func commonFlags(f *flag.FlagSet, compression *string, workers, cache, handles, readers *int) (quiet, blockCache *bool) {
 	f.StringVar(compression, "compression", "zstd", "zstd or none")
@@ -116,6 +123,9 @@ func dumpCommand(ctx context.Context, args []string, stdout, stderr io.Writer) e
 	}
 	if f.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
+	}
+	if o.Readers == 0 {
+		return errExplicitZeroReaders
 	}
 	if !*quiet {
 		o.Progress = stderr

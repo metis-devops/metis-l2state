@@ -19,7 +19,9 @@ bin/l2state migrate \
 The runtime is an explicit operator-supplied, storage-compatible wrappedEther
 runtime, encoded as nonempty `0x` hex. The test runtime is not a production default.
 The output parent must exist; the output must be new and outside the source.
-The source must be stopped or a consistent filesystem snapshot.
+The source must be stopped or a consistent filesystem snapshot. Its path is
+resolved once per run: the readers and the output check refer to the directory
+it named then, also when the path, such as a `current` symlink, moves later.
 
 ## Original-state dump
 

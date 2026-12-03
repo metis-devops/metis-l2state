@@ -439,12 +439,12 @@ func TestCancelAndPublication(t *testing.T) {
 	if err == nil {
 		t.Fatal("accepted source alias")
 	}
-	p, err := newPublication(f.source, filepath.Join(t.TempDir(), "final"))
+	p, err := newPublication(pinnedDir(t, f.source), filepath.Join(t.TempDir(), "final"))
 	must(t, err)
 	_, err = p.file.Write([]byte("x"))
 	must(t, err)
 	must(t, p.close())
-	err = p.publish(renameNoReplace, func(string) error { return errors.New("injected sync error") })
+	err = p.publish(renameNoReplace, func(*os.File) error { return errors.New("injected sync error") })
 	if _, ok := errors.AsType[*PublicationDurabilityError](err); !ok {
 		t.Fatalf("durability error %v", err)
 	}

@@ -70,6 +70,14 @@ func TestDumpArguments(t *testing.T) {
 	if strings.Contains(stderr.String(), "ovm-") {
 		t.Fatal("dump advertises OVM flags")
 	}
+	// The flag advertises 1..16: an explicit zero is not the default.
+	for _, command := range []string{"dump", "migrate"} {
+		out.Reset()
+		err := run(t.Context(), []string{command, "--readers=0"}, &out, &stderr)
+		if err == nil || !strings.Contains(err.Error(), "readers must be between 1 and 16") || out.Len() != 0 {
+			t.Fatalf("%s accepted zero readers: %v", command, err)
+		}
+	}
 }
 
 func TestCodeCacheFlag(t *testing.T) {

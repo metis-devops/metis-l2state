@@ -71,17 +71,21 @@ func OpenWith(path string, o Options) (*Database, error) {
 	return &Database{db: db}, nil
 }
 
-// CountTables reports how many sorted-table files a database directory holds.
-// It only lists the directory; files a stale manifest no longer references are
-// counted too, which can only overestimate.
-func CountTables(path string) (int, error) {
-	entries, err := os.ReadDir(path)
+// CountTables reports how many sorted-table files an open database directory
+// holds. It lists the open root, not a path, so the count is of the directory
+// the caller holds open, whatever a path names by now. Files a stale manifest
+// no longer references are counted too, which can only overestimate.
+func CountTables(dir *os.Root) (int, error) {
+	f, err := dir.Open(".")
 	if err != nil {
 		return 0, err
 	}
+	names, err := f.Readdirnames(-1)
+	if err = errors.Join(err, f.Close()); err != nil {
+		return 0, err
+	}
 	tables := 0
-	for _, entry := range entries {
-		name := entry.Name()
+	for _, name := range names {
 		if strings.HasSuffix(name, ".ldb") || strings.HasSuffix(name, ".sst") {
 			tables++
 		}

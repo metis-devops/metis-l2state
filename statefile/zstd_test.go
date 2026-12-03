@@ -3,6 +3,7 @@ package statefile
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"runtime"
 	"sync"
@@ -69,6 +70,33 @@ func TestClosedCodecOwnersReleaseBuffers(t *testing.T) {
 	}
 	runtime.KeepAlive(writer)
 	runtime.KeepAlive(reader)
+}
+
+// Only the final block is short. A file of one short block takes a decode
+// buffer of that size, and a full block's buffer serves the short one after it.
+func TestBlockReaderSizesDecodeBufferToItsBlocks(t *testing.T) {
+	for _, c := range []struct{ size, buffer int }{{1 << 10, 1 << 10}, {blockSize, blockSize}, {blockSize + 1<<10, blockSize}} {
+		var stream bytes.Buffer
+		w, err := newBlockWriter(&stream, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write(bytes.Repeat([]byte{7}, c.size)); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.close(); err != nil {
+			t.Fatal(err)
+		}
+		r, err := newBlockReader(bytes.NewReader(stream.Bytes()), true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := io.Copy(io.Discard, r)
+		if err != nil || int(n) != c.size || cap(r.decoded) != c.buffer {
+			t.Fatalf("%d bytes: read %d with a decode buffer of %d, want %d: %v", c.size, n, cap(r.decoded), c.buffer, err)
+		}
+		r.close()
+	}
 }
 
 func closedCodecOwners(t *testing.T) (*blockWriter, *blockReader, weak.Pointer[zstd.Encoder]) {

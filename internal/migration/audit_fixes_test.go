@@ -85,7 +85,7 @@ func TestExportSessionSourceCloseFailurePreventsPublication(t *testing.T) {
 	f, _ := newDumpFixture(t, 3)
 	s, err := openSource(f.source, 16, 16)
 	must(t, err)
-	p, err := newPublication(f.source, filepath.Join(t.TempDir(), "out"))
+	p, err := newPublication(s.dir, filepath.Join(t.TempDir(), "out"))
 	must(t, err)
 	fault := errors.New("source close failed")
 	db := &sourceFaultDB{Database: s.db, closeErr: fault}

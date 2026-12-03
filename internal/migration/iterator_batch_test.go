@@ -111,10 +111,11 @@ func TestRangeProducerBlockedQueueReleasesPermits(t *testing.T) {
 		decoded.Add(1)
 		return decodeStorageLeaf(key, value)
 	}
-	done := make(chan error, 1)
+	done := make(chan struct{})
+	var produceErr error
 	go func() {
-		_, err := produceRange(ctx, s.view(0), id, l, nil, nil, decode, out)
-		done <- err
+		defer close(done)
+		_, produceErr = produceRange(ctx, s.view(0), id, l, nil, nil, decode, out)
 	}()
 	ticker := time.NewTicker(time.Millisecond)
 	defer ticker.Stop()
@@ -145,8 +146,8 @@ func TestRangeProducerBlockedQueueReleasesPermits(t *testing.T) {
 		<-l
 	}
 	select {
-	case err := <-done:
-		t.Fatalf("producer read past its bounded queue: %v", err)
+	case <-done:
+		t.Fatalf("producer read past its bounded queue: %v", produceErr)
 	case <-time.After(20 * time.Millisecond):
 	}
 	// The producer holds one more batch than the queue and reads nothing else.
@@ -154,8 +155,9 @@ func TestRangeProducerBlockedQueueReleasesPermits(t *testing.T) {
 		fail("range read %d leaves ahead of its consumer, want %d", got, rangeAhead)
 	}
 	cancel()
-	if err := <-done; !errors.Is(err, context.Canceled) {
-		t.Fatal(err)
+	<-done
+	if !errors.Is(produceErr, context.Canceled) {
+		t.Fatal(produceErr)
 	}
 	if len(l) != 0 {
 		t.Fatal("leaked worker permit")
@@ -459,9 +461,11 @@ func TestLeafWalkLookaheadIsBounded(t *testing.T) {
 	}
 	held, release := make(chan struct{}), make(chan struct{})
 	visited := 0
-	done := make(chan error, 1)
+	done := make(chan struct{})
+	var walkErr error
 	go func() {
-		done <- walkLeaves(ctx, s, id, 0, l, decode, func(storageLeaf) error {
+		defer close(done)
+		walkErr = walkLeaves(ctx, s, id, 0, l, decode, func(storageLeaf) error {
 			// Hold the consumer at the first leaf behind the probe.
 			if visited++; visited == storageThreshold+2 {
 				close(held)
@@ -483,8 +487,8 @@ func TestLeafWalkLookaheadIsBounded(t *testing.T) {
 	}
 	select {
 	case <-held:
-	case err := <-done:
-		t.Fatalf("walk ended before the consumer was held: %v", err)
+	case <-done:
+		t.Fatalf("walk ended before the consumer was held: %v", walkErr)
 	}
 	// The probe, then the batch the consumer holds, then every admitted range.
 	// The bound holds at every instant while the consumer is held, so the wait
@@ -508,8 +512,9 @@ func TestLeafWalkLookaheadIsBounded(t *testing.T) {
 		}
 	}
 	close(release)
-	if err := <-done; err != nil || visited != 16*storageThreshold || decoded.Load() != int64(visited) || len(l) != 0 {
-		t.Fatalf("err=%v visited=%d decoded=%d permits=%d", err, visited, decoded.Load(), len(l))
+	<-done
+	if walkErr != nil || visited != 16*storageThreshold || decoded.Load() != int64(visited) || len(l) != 0 {
+		t.Fatalf("err=%v visited=%d decoded=%d permits=%d", walkErr, visited, decoded.Load(), len(l))
 	}
 }
 
@@ -533,9 +538,11 @@ func TestIndexShardsReleasePermitsWhileCollectorBlocks(t *testing.T) {
 	var inspected atomic.Int64
 	entered, release := make(chan struct{}), make(chan struct{})
 	collected := 0
-	done := make(chan error, 1)
+	done := make(chan struct{})
+	var scanErr error
 	go func() {
-		done <- scanRecords(ctx, s, l, []byte(preimageKeyPrefix), func(k, v []byte) (addressEvidence, bool, error) {
+		defer close(done)
+		scanErr = scanRecords(ctx, s, l, []byte(preimageKeyPrefix), func(k, v []byte) (addressEvidence, bool, error) {
 			inspected.Add(1)
 			return inspectPreimage(k, v)
 		}, func(addressEvidence) error {
@@ -558,8 +565,8 @@ func TestIndexShardsReleasePermitsWhileCollectorBlocks(t *testing.T) {
 	}
 	select {
 	case <-entered:
-	case err := <-done:
-		t.Fatalf("scan ended before the collector was held: %v", err)
+	case <-done:
+		t.Fatalf("scan ended before the collector was held: %v", scanErr)
 	}
 	// Shards fill the bounded queue and then stop reading. More than the held
 	// collector and the full queue can take must be inspected before that
@@ -595,7 +602,8 @@ func TestIndexShardsReleasePermitsWhileCollectorBlocks(t *testing.T) {
 		<-l
 	}
 	close(release)
-	if err := <-done; err != nil || collected == 0 || len(l) != 0 {
-		t.Fatalf("err=%v collected=%d permits=%d", err, collected, len(l))
+	<-done
+	if scanErr != nil || collected == 0 || len(l) != 0 {
+		t.Fatalf("err=%v collected=%d permits=%d", scanErr, collected, len(l))
 	}
 }

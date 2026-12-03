@@ -2,6 +2,7 @@ package readonlydb
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -157,12 +158,20 @@ func TestIndependentReadOnlyHandles(t *testing.T) {
 	if err := writable.Close(); err != nil {
 		t.Fatal(err)
 	}
-	tables, err := CountTables(path)
-	if err != nil || tables == 0 {
-		t.Fatalf("tables=%d err=%v", tables, err)
+	dir, err := os.OpenRoot(path)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := CountTables(filepath.Join(path, "missing")); err == nil {
-		t.Fatal("counted tables of a missing directory")
+	// The count belongs to the open directory and can be taken again.
+	tables, err := CountTables(dir)
+	if again, againErr := CountTables(dir); err != nil || againErr != nil || tables == 0 || again != tables {
+		t.Fatalf("tables=%d then %d: %v, %v", tables, again, err, againErr)
+	}
+	if err := dir.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := CountTables(dir); err == nil {
+		t.Fatal("counted tables of a closed directory")
 	}
 	if _, err := OpenWith(path, Options{Handles: 16}); err == nil {
 		t.Fatal("opened a block cache without a budget")

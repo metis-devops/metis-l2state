@@ -168,7 +168,9 @@ func (r *blockReader) next() error {
 	}
 	if r.decoder != nil {
 		if cap(r.decoded) < int(raw) {
-			r.decoded = make([]byte, 0, blockSize)
+			// Only the final block is short, so a full block's buffer serves
+			// every later block, and a file of one short block stays small.
+			r.decoded = make([]byte, 0, raw)
 		}
 		// The capacity is the decoder's output limit: exactly the declared size.
 		decoded, err := r.decoder.DecodeAll(data, r.decoded[:0:raw])

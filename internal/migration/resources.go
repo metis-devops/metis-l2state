@@ -28,19 +28,22 @@ var descriptorLimit = fdlimit.Current
 // limit permits: a table outside the allowance is reopened, and its index
 // reread, on every access that evicted it. The allowances of all readers
 // together never exceed the descriptor limit less a fixed reserve.
-func sourceResources(o Options, log *slog.Logger) (sourceOptions, error) {
+//
+// The tables are counted in dir, the pinned directory the readers open. A
+// count that fails is an error: no tables would pass every allowance as
+// covering.
+func sourceResources(o Options, dir *sourceDir, log *slog.Logger) (sourceOptions, error) {
 	r := sourceOptions{handles: o.Handles, readers: o.Readers, disableBlockCache: o.DisableBlockCache}
+	tables, err := dir.tables()
+	if err != nil {
+		return r, fmt.Errorf("count source tables: %w", err)
+	}
 	if !r.disableBlockCache {
 		// The budget is the total of all readers; each needs a whole mebibyte.
 		if o.CacheMB < r.readers {
 			return r, fmt.Errorf("cache-mb %d cannot be divided between %d readers", o.CacheMB, r.readers)
 		}
 		r.cacheMB = o.CacheMB / r.readers
-	}
-	// An unreadable directory is reported by the open that follows.
-	tables, err := readonlydb.CountTables(o.Source)
-	if err != nil {
-		tables = 0
 	}
 	// Only a failed query leaves the limit unknown; a reported limit binds,
 	// however small.

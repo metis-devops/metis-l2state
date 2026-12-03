@@ -148,10 +148,32 @@ A source can be opened as several independent read-only handles (`--readers`).
 goleveldb takes a shared lock for read-only opens and serializes part of every
 read on per-handle locks, so handles scale where goroutines on one handle do
 not. Work stays on one handle by identity: range index, account hash, code
-hash or shard. Several handles must be one database: the path is resolved
-once, every further handle must read the first handle's canonical head and
-header, and the path must name the same directory after every open (the
-directory is held open meanwhile, so its identity cannot be reused).
+hash or shard.
+
+A run pins its source directory before it sizes or opens a handle, whatever
+their number: the operator's path is resolved once and the directory is held
+open, so its file identity cannot be reused. The table count that sizes the handles is read from
+that open directory, a count that fails stops the run, and every handle is
+opened on it. The path must still name the pinned directory after every open,
+and every further handle must read the first handle's canonical head and
+header. The output guard takes the pinned directory too: an output whose
+parent directories include it, compared by file identity, is refused before
+anything is created, even when the operator's path names another directory by
+then. The output's parent is opened once as well. On Linux and macOS the
+check climbs from that open directory through each directory's own parent
+entry, so no name is resolved on the way, and the partial file is created,
+renamed and removed, and the directory synced, through that handle: the
+directory that was checked is the one every later step works in. Windows
+creates and removes the partial file through the handle, but walks the
+directory's name for the check and renames by name; other platforms have no
+no-replace rename and cannot publish. Paths are resolved the way the
+operating system opens them: on Linux and macOS `..` after a symlink is the
+parent of the directory the symlink leads to. The check follows the directory tree,
+so it does not recognize a directory below the source that is mounted at
+another path, and it cannot hold against a process that moves directories
+inside the source while it runs; such a process can write into the source by
+itself.
+
 Every handle has its own table cache. The automatic allowance covers every
 table when the descriptor limit, less a fixed reserve and divided between the
 handles, permits; fewer than 16 open files per handle is rejected. Only a

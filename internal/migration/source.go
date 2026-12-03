@@ -5,8 +5,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
@@ -38,10 +40,76 @@ type source struct {
 	// extra holds further read-only handles on the same stopped database.
 	// goleveldb serializes part of every read on per-handle locks, so reads
 	// spread across handles scale where one handle does not.
-	extra  []*sourceView
+	extra []*sourceView
+	// dir is the pinned directory all handles were opened on.
+	dir    *sourceDir
 	head   head
 	header []byte
 }
+
+// sourceDir is the directory one run reads. The operator's path is resolved
+// once. The open root keeps the directory's file identity from being reused,
+// so the table count, every reader and the output guard refer to this
+// directory, whatever the operator's path names later.
+type sourceDir struct {
+	path string // resolved and absolute
+	root *os.Root
+	info os.FileInfo
+}
+
+// resolveDir returns the absolute name of a directory without symlinks, the
+// directory the operating system opens for path. A relative path starts at the
+// working directory, which can itself be named through a symlink. Where ".."
+// is a directory entry, it is resolved after the symlinks before it, so the
+// path is not cleaned first: cleaning drops ".." by name.
+func resolveDir(path string) (string, error) {
+	if runtime.GOOS == "windows" {
+		// Windows drops ".." by name itself, before it follows any link.
+		absolute, err := filepath.Abs(path)
+		if err != nil {
+			return "", err
+		}
+		return filepath.EvalSymlinks(absolute)
+	}
+	if !filepath.IsAbs(path) {
+		wd, err := os.Getwd()
+		if err != nil {
+			return "", err
+		}
+		path = wd + string(filepath.Separator) + path
+	}
+	return filepath.EvalSymlinks(path)
+}
+
+func pinSourceDir(path string) (*sourceDir, error) {
+	resolved, err := resolveDir(path)
+	if err != nil {
+		return nil, fmt.Errorf("resolve source: %w", err)
+	}
+	root, err := os.OpenRoot(resolved)
+	if err != nil {
+		return nil, err
+	}
+	info, err := root.Stat(".")
+	if err != nil {
+		return nil, errors.Join(err, root.Close())
+	}
+	return &sourceDir{path: resolved, root: root, info: info}, nil
+}
+
+// unchanged reports whether the resolved path still names the pinned directory.
+func (d *sourceDir) unchanged() error {
+	now, err := os.Stat(d.path)
+	if err != nil || !os.SameFile(d.info, now) {
+		return errors.Join(errors.New("source directory was replaced while its readers were opening"), err)
+	}
+	return nil
+}
+
+// tables counts the sorted tables of the pinned directory itself.
+func (d *sourceDir) tables() (int, error) { return readonlydb.CountTables(d.root) }
+
+func (d *sourceDir) close() error { return d.root.Close() }
 
 // sourceOptions sizes every handle of one source: cacheMB and handles apply
 // per handle, not to their sum.
@@ -75,59 +143,42 @@ func (v *sourceView) close() error {
 	return errors.Join(v.nodes.Close(), v.db.Close())
 }
 
-func openSourceWith(path string, o sourceOptions) (*source, error) {
-	return openSourceViews(path, o, nil)
+// openConfiguredSource pins the operator's source directory, sizes the handles
+// from the tables that directory holds and opens them on it.
+func openConfiguredSource(o Options, log *slog.Logger) (_ *source, err error) {
+	dir, err := pinSourceDir(o.Source)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, dir.close())
+		}
+	}()
+	resources, err := sourceResources(o, dir, log)
+	if err != nil {
+		return nil, err
+	}
+	return openSourceViews(dir, resources, nil)
 }
 
-// openSourceViews opens every handle on one directory. Several readers must
-// not end up on different databases: the path is resolved once, every further
-// handle must read the first handle's canonical head, and the directory must
-// still be the same file after the last open. between runs before each
-// further open; tests use it to move the path.
-func openSourceViews(path string, o sourceOptions, between func()) (*source, error) {
+// openSourceViews opens every handle on the pinned directory. The returned
+// source owns the directory; on failure it stays with the caller. Readers must
+// not end up on different databases: the path must still name the pinned
+// directory after every open, and every further handle must read the first
+// handle's canonical head. before runs ahead of every open with the number of
+// handles opened so far; tests use it to move the path.
+//
+// Like a single handle, which opens its tables by path for as long as it runs,
+// this relies on the directory not being exchanged under an open handle.
+func openSourceViews(dir *sourceDir, o sourceOptions, before func(opened int)) (*source, error) {
 	if o.readers < 1 {
 		return nil, errors.New("source requires at least one reader")
 	}
-	// Holding the resolved directory open keeps its identity from being
-	// reused, so the path names this directory before and after every open.
-	// Like a single handle, which opens its tables by path for as long as it
-	// runs, this relies on the directory not being exchanged under one open.
-	unchanged, release := func() error { return nil }, func() error { return nil }
-	if o.readers > 1 {
-		resolved, err := filepath.EvalSymlinks(path)
-		if err != nil {
-			return nil, fmt.Errorf("resolve source: %w", err)
-		}
-		dir, err := os.Open(resolved)
-		if err != nil {
-			return nil, err
-		}
-		release = dir.Close
-		pinned, err := dir.Stat()
-		if err != nil {
-			return nil, errors.Join(err, release())
-		}
-		path = resolved
-		unchanged = func() error {
-			if now, err := os.Stat(path); err != nil || !os.SameFile(pinned, now) {
-				return errors.Join(errors.New("source directory was replaced while its readers were opening"), err)
-			}
-			return nil
-		}
+	if before != nil {
+		before(0)
 	}
-	s, err := openPinnedViews(path, o, between, unchanged)
-	if err != nil {
-		return nil, errors.Join(err, release())
-	}
-	if err := release(); err != nil {
-		return nil, errors.Join(err, s.close())
-	}
-	return s, nil
-}
-
-// openPinnedViews opens the handles and closes all of them again on failure.
-func openPinnedViews(path string, o sourceOptions, between func(), unchanged func() error) (*source, error) {
-	first, err := openView(path, o)
+	first, err := openView(dir.path, o)
 	if err != nil {
 		return nil, err
 	}
@@ -136,25 +187,26 @@ func openPinnedViews(path string, o sourceOptions, between func(), unchanged fun
 		return nil, errors.Join(err, first.close())
 	}
 	s := &source{kv: first.kv, db: first.db, nodes: first.nodes, head: h, header: raw}
-	if err := unchanged(); err != nil {
+	if err := dir.unchanged(); err != nil {
 		return nil, errors.Join(err, s.close())
 	}
 	for range o.readers - 1 {
-		if between != nil {
-			between()
+		if before != nil {
+			before(len(s.extra) + 1)
 		}
-		v, err := openView(path, o)
+		v, err := openView(dir.path, o)
 		if err != nil {
 			return nil, errors.Join(err, s.close())
 		}
 		s.extra = append(s.extra, v)
-		if err := unchanged(); err != nil {
+		if err := dir.unchanged(); err != nil {
 			return nil, errors.Join(err, s.close())
 		}
 		if h, raw, err := readHead(v.db); err != nil || h != s.head || !bytes.Equal(raw, s.header) {
 			return nil, errors.Join(errors.New("source readers disagree on the canonical head"), err, s.close())
 		}
 	}
+	s.dir = dir
 	return s, nil
 }
 
@@ -198,6 +250,10 @@ func (s *source) close() error {
 		err = errors.Join(err, v.close())
 	}
 	s.extra = nil
+	if s.dir != nil {
+		err = errors.Join(err, s.dir.close())
+		s.dir = nil
+	}
 	return err
 }
 func optional(db ethdb.KeyValueReader, key []byte) ([]byte, error) {

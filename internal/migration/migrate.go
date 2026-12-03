@@ -67,11 +67,7 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 	if err != nil {
 		return result, err
 	}
-	resources, err := sourceResources(o, log)
-	if err != nil {
-		return result, err
-	}
-	s, err := openSourceWith(o.Source, resources)
+	s, err := openConfiguredSource(o, log)
 	if err != nil {
 		return result, err
 	}
@@ -82,7 +78,7 @@ func Migrate(ctx context.Context, o Options) (result Result, retErr error) {
 	if err := s.validateAudit(in.audit); err != nil {
 		return result, err
 	}
-	p, err := newPublication(o.Source, o.Output)
+	p, err := newPublication(s.dir, o.Output)
 	if err != nil {
 		return result, err
 	}
