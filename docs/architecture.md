@@ -1,7 +1,7 @@
 # Migration architecture
 
 `internal/migration` owns OVM migration and original-state dumping. `statefile` is an independently
-importable stream codec and verifier. The root module uses geth v1.17.8; the
+importable stream codec and verifier. The root module uses geth v1.17.11. The
 separate integration module uses pinned l2geth and never imports the root module.
 
 1. Open source through the strict read-only LevelDB adapter. Validate LastBlock,

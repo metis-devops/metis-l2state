@@ -1,57 +1,123 @@
-# Latest benchmark suite: ovm-event-sync
+# Geth v1.17.11 regression benchmark
 
-Completed 2026-10-22 (Asia/Shanghai). Baseline: `db706b9be6c7b42318548bd9aeeb8a9d2517533e`, the production code before this change. Baseline sources were extracted with `git archive`; only the identical candidate `sync_benchmark_test.go` harness was added to that temporary checkout. No baseline production code or reference migration repository was modified.
+Completed 2026-12-04. The baseline is commit `83dfda8db27630c822637cfbe3166c70895e581f` with geth v1.17.10. The candidate uses geth v1.17.11 and its updated module graph. Both use the same project Go sources, benchmark harnesses and legacy fixture module. The baseline was built from a temporary `git archive` checkout.
 
-## Environment and method
+## Method
 
-Apple M3 Max (Mac15,9), 48 GiB RAM, macOS 27.0.1 build 26A434, go version go1.27.3 darwin/arm64. Test executables were built with `GOFLAGS=-buildvcs=false go test -c`. Runtime `GOGC`, `GOMEMLIMIT`, `GOMAXPROCS`, `GOEXPERIMENT` and `GOFLAGS` were unset. The raw report retains environment, source manifests, harness hash and executable hashes.
+Both builds used Go 1.27.4 with `GOFLAGS=-buildvcs=false`. Timed runs were serial with no cache flushing. Concurrent workloads may have influenced elapsed times. `GOGC`, `GOMEMLIMIT`, `GOMAXPROCS` and `GOEXPERIMENT` were unset. The raw results include the build identities and source manifests.
 
-Three event densities, six rounds each, two implementations: 36 fresh-process samples. Each sample synchronizes 2,000 blocks from genesis in two batches of 1,000 through a localhost HTTP JSON-RPC server without injected delay. Empty has no logs; sparse emits Approval and nonzero Transfer every 200 blocks (20 logs); dense emits both in every block (4,000 logs). Each owner/sender is distinct. Baseline/current execution order alternates each round. Runs are serial, caches are not flushed, and no CI/race or unrelated benchmark jobs ran concurrently with these samples.
+- **Migration and dump.** 31 synthetic LevelDB workloads and six rounds per workload, with a new CLI process for each sample. Each round runs the baseline with the command default and the candidate with both bytecode cache modes. All six execution orders are used. The CLI measurements cover the complete process, including output sync and publication. External artifact hashing, independent verification and source-file hashing are outside the CLI timing. OS peak RSS and CPU time are recorded for each run. Output disk peaks are sampled every 20 ms.
+- **Go allocations.** The fresh-process harness repeats a 10,000-slot workload per CLI configuration with two workers, a 16 MiB cache and zstd. For the ordered code index it also measures three distinct-hash inventories and three reference patterns. Each Go test process executes one timed iteration with allocation reporting.
+- **Event sync.** Six alternating pairs for each density through a local HTTP JSON-RPC server without injected latency. Every sample scans 2,000 blocks in two batches of 1,000. Empty returns zero logs, sparse returns 20, and dense returns 4,000. The Go timer includes sync and durable checkpoint saving. After timing, the benchmark compares the result with independently constructed checkpoint bytes and checks it with the strict reader. The separate process resource measurements include setup and verification.
 
-The Go timer includes synchronization and durable checkpoint saving. Chain/server setup and output verification are outside that timer. Expected checkpoint bytes are constructed directly from the generated records, compared byte-for-byte, and independently strictly decoded after timing. Process wall time, CPU and peak RSS include setup/verification and are recorded separately; RSS is measured by the OS. All samples, including first and slow samples, are retained.
+## Migration and dump
 
-## Results
+Median CLI wall time in milliseconds. The baseline uses `memory` for migration and `none` for dump. The last column compares the candidate in the matching mode with the baseline.
 
-| Event density | Baseline median ms | Current median ms | Change | Header calls baseline → current | Log calls |
-|---|---:|---:|---:|---:|---:|
-| empty | 183.404 | 10.039 | -94.53% | 2007 → 11 | 2 |
-| sparse | 193.987 | 10.924 | -94.37% | 2007 → 11 | 2 |
-| dense | 249.715 | 76.718 | -69.28% | 2007 → 11 | 2 |
+| Workload | v1.17.10 default | v1.17.11 memory | v1.17.11 none | Default mode change |
+|---|---:|---:|---:|---:|
+| 1k-bytecode-w8-zstd | 1436.4 | 1137.3 | 1283.8 | -20.8% |
+| 1k-bytecode-w8-none | 1174.2 | 1138.7 | 1337.4 | -3.0% |
+| 10k-w2-zstd | 334.9 | 330.2 | 326.1 | -1.4% |
+| 10k-w8-zstd | 139.8 | 148.5 | 137.2 | +6.2% |
+| 10k-w8-none | 145.1 | 138.0 | 139.3 | -4.8% |
+| 100k-w8-zstd | 1652.1 | 1665.9 | 1694.7 | +0.8% |
+| 10k-codes-w8-zstd | 166.9 | 167.3 | 177.9 | +0.2% |
+| 10k-codes-w8-none | 163.7 | 163.2 | 180.8 | -0.3% |
+| 100k-codes-w8-zstd | 2667.0 | 2665.0 | 3172.1 | -0.1% |
+| 100k-codes-w8-none | 1791.1 | 1805.2 | 2111.8 | +0.8% |
+| 10k-codes-w8-zstd-alloc | 191.1 | 201.5 | 198.0 | +5.4% |
+| 10k-codes-w8-none-alloc | 176.7 | 180.7 | 197.6 | +2.2% |
+| 100k-codes-w8-zstd-alloc | 1942.9 | 2008.2 | 2199.8 | +3.4% |
+| 100k-codes-w8-none-alloc | 1844.7 | 1879.1 | 2144.5 | +1.9% |
+| 32x1025-storage-w8-zstd | 115.6 | 115.7 | 119.1 | +0.1% |
+| 1m-storage-w8-zstd | 12944.9 | 13246.1 | 13044.6 | +2.3% |
+| 1m-storage-w8-none | 11793.5 | 11909.2 | 11826.6 | +1.0% |
+| 1m-storage-w8-zstd-overlay | 12722.3 | 13181.0 | 12832.9 | +3.6% |
+| dump-1k-bytecode-w8-zstd | 391.2 | 268.0 | 392.1 | +0.2% |
+| dump-1k-bytecode-w8-none | 376.5 | 251.8 | 375.4 | -0.3% |
+| dump-10k-w2-zstd | 114.7 | 113.4 | 113.9 | -0.7% |
+| dump-10k-w8-zstd | 102.1 | 100.1 | 98.9 | -3.2% |
+| dump-10k-w8-none | 99.9 | 98.0 | 97.8 | -2.1% |
+| dump-100k-w8-zstd | 1044.6 | 1073.6 | 1069.7 | +2.4% |
+| dump-10k-codes-w8-zstd | 142.7 | 123.9 | 138.2 | -3.2% |
+| dump-10k-codes-w8-none | 133.9 | 114.4 | 131.4 | -1.9% |
+| dump-100k-codes-w8-zstd | 1820.0 | 1537.3 | 1801.5 | -1.0% |
+| dump-100k-codes-w8-none | 1757.5 | 1452.7 | 1694.9 | -3.6% |
+| dump-32x1025-storage-w8-zstd | 85.1 | 85.2 | 85.4 | +0.4% |
+| dump-1m-storage-w8-zstd | 11767.2 | 11788.0 | 12031.5 | +2.2% |
+| dump-1m-storage-w8-none | 10543.3 | 10536.2 | 10553.1 | +0.1% |
 
-Header calls fall from 2,007 to 11 (99.45% fewer), independent of event density. These totals include chain identity, latest-head and checkpoint checks. Resumed batch attempts make four boundary header calls: checkpoint and endpoint before/after logs. Unit tests separately assert that count for 3-, 100- and 10,000-block batches and verify no interior header requests.
+## Ordered code index
 
-| Event density | Baseline allocated bytes/op | Current allocated bytes/op | Baseline allocs/op | Current allocs/op | Baseline process peak RSS MiB | Current process peak RSS MiB |
+Median Go benchmark time in milliseconds. Both versions use the same ordered index implementation.
+
+| Distinct hashes | Reference pattern | v1.17.10 | v1.17.11 | Change |
+|---:|---|---:|---:|---:|
+| 10,000 | shared | 0.68 | 0.67 | -0.4% |
+| 10,000 | overlap | 0.73 | 0.72 | -1.7% |
+| 10,000 | repeated | 2.07 | 2.07 | +0.0% |
+| 100,000 | shared | 6.38 | 6.15 | -3.5% |
+| 100,000 | overlap | 6.78 | 6.71 | -1.1% |
+| 100,000 | repeated | 22.47 | 22.31 | -0.7% |
+| 1,000,000 | shared | 106.35 | 101.04 | -5.0% |
+| 1,000,000 | overlap | 109.10 | 108.87 | -0.2% |
+| 1,000,000 | repeated | 654.44 | 661.71 | +1.1% |
+
+## Event sync
+
+Median Go benchmark time and allocation measurements. Header and log call counts match in both versions.
+
+| Density | v1.17.10 ms | v1.17.11 ms | Change | B/op | Allocs/op | Header / log requests |
 |---|---:|---:|---:|---:|---:|---:|
-| empty | 69472100 | 659600 | 791186 | 5848 | 24.61 | 19.00 |
-| sparse | 70337576 | 1094636 | 795217 | 9512 | 24.73 | 20.21 |
-| dense | 123171584 | 59500084 | 1425528 | 644934 | 35.51 | 34.23 |
+| empty | 11.926 | 11.853 | -0.6% | 658708 → 658240 | 5850 → 5844 | 11 / 2 |
+| sparse | 12.609 | 12.053 | -4.4% | 1044952 → 1054224 | 9478 → 9484 | 11 / 2 |
+| dense | 77.334 | 77.659 | +0.4% | 59558796 → 59563576 | 645008 → 646950 | 11 / 2 |
 
-## Correctness and limits
+## Correctness and evidence
 
-All 36 samples matched independently constructed checkpoint bytes; baseline/current SHA-256 values match in every density. The change deliberately trusts RPC canonicality for interior logs rather than fetching their headers. It retains range, nonzero hash, encoding, duplicate-position and same-block hash-consistency checks, and matches genesis/endpoint logs against known hashes. Checkpoint and endpoint changes stop synchronization before committing a batch.
-
-Tests cover empty/dense/sparse ranges, checkpoint and endpoint reorgs, retry/range-reduction checkpoint revalidation, genesis mismatch, malformed/out-of-range/conflicting logs, repeated senders, cancellation through the final boundary check, ordering, resume and atomic batch commit. `make ci`, `make test-race`, six existing Python benchmark tests and `git diff --check` passed. This is local synthetic HTTP evidence; no public RPC, remote CI or production validation was performed.
-
-The unrelated migration/dump campaign was stopped at the user’s request. Its partial results were discarded and are not presented as a completed suite. No code-index or mainnet performance claim is made. The generic migration benchmark harness remains unchanged.
+- All 558 timed CLI artifacts had matching SHA-256 values within each workload, including across cache modes. Independent verification agreed with the CLI summaries and state roots. Source directory hashes matched before and after each workload.
+- All 60 additional overlay and retention artifacts passed the independent parity harness. It checks exact bytes for each codec, agreement between worker counts and cache modes, and equal summaries across codecs.
+- All 36 event-sync samples matched their expected checkpoint bytes. Each density produced one SHA-256 across all samples and both versions.
+- Local `make ci`, `make test-race`, the six Python benchmark harness tests and `git diff --check` passed. The local Go checks include the frozen v1 statefile and checkpoint corpora, the legacy interoperability module and restore-tool tests.
+- These measurements use synthetic state and localhost RPC. Remote CI, production databases and public RPC performance were outside this run.
 
 ## Raw results and reproduction
 
-- [paired.json](paired.json): all 36 timing, request-count, allocation, CPU/RSS samples and source/binary identities.
-- [allocations.txt](allocations.txt): complete raw output from every sync benchmark process.
-- [parity.json](parity.json): verification method and matching checkpoint hashes.
+- [paired.json](paired.json) contains all timed CLI, code-index and event-sync samples, including the slow samples, with the source and binary identities.
+- [allocations.txt](allocations.txt) contains every Go benchmark result for migration, dump, the code index and event sync. Machine metadata is omitted.
+- [parity.json](parity.json) contains statefile and checkpoint hashes, independent verification evidence, and every overlay and retention observation.
 
-Run from the candidate checkout with a fresh output directory:
+Run from the candidate checkout. The recorded candidate manifest describes the module files before the minimum Go version was raised. The output directories must be new.
 
 ```sh
-baseline=$(mktemp -d)
-git archive db706b9be6c7b42318548bd9aeeb8a9d2517533e | tar -x -C "$baseline"
-cp internal/ovmevents/sync_benchmark_test.go "$baseline/internal/ovmevents/"
-(cd "$baseline" && GOFLAGS=-buildvcs=false go test -c -o ovmevents.test ./internal/ovmevents)
-GOFLAGS=-buildvcs=false go test -c -o /tmp/current-ovmevents.test ./internal/ovmevents
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/benchmark_sync.py \
-  --baseline "$baseline/ovmevents.test" --current /tmp/current-ovmevents.test \
-  --baseline-ref db706b9be6c7b42318548bd9aeeb8a9d2517533e \
-  --pairs 6 --out /new/sync-benchmark-suite
+campaign=$(mktemp -d)
+baseline_ref=83dfda8db27630c822637cfbe3166c70895e581f
+mkdir "$campaign/baseline"
+git archive "$baseline_ref" | tar -x -C "$campaign/baseline"
+
+unset GOGC GOMEMLIMIT GOMAXPROCS GOEXPERIMENT GOFLAGS
+export PYTHONDONTWRITEBYTECODE=1
+(
+  cd "$campaign/baseline" || exit 1
+  export GOFLAGS=-buildvcs=false
+  go build -trimpath -o "$campaign/baseline-l2state" ./cmd/l2state
+  go build -trimpath -o "$campaign/baseline-verifyfile" ./testdata/verifyfile
+  go test -c -o "$campaign/baseline-migration.test" ./internal/migration
+  go test -c -o "$campaign/baseline-ovmevents.test" ./internal/ovmevents
+)
+GOFLAGS=-buildvcs=false go test -c -o "$campaign/current-ovmevents.test" ./internal/ovmevents
+
+python3 scripts/benchmark_suite.py \
+  --baseline-binary "$campaign/baseline-l2state" \
+  --baseline-test-binary "$campaign/baseline-migration.test" \
+  --baseline-verifier "$campaign/baseline-verifyfile" \
+  --baseline-ref "$baseline_ref" --pairs 6 --out "$campaign/migration-dump"
+
+python3 scripts/benchmark_sync.py \
+  --baseline "$campaign/baseline-ovmevents.test" \
+  --current "$campaign/current-ovmevents.test" \
+  --baseline-ref "$baseline_ref" --pairs 6 --out "$campaign/event-sync"
 ```
 
-The optional `--baseline-identity` accepts the archived baseline source manifest. This campaign’s manifest and exact copied harness hash are retained in `paired.json.baseline_identity`. This README and its three raw files replace superseded reports together; only the latest completed sync suite is retained, without removing benchmark/test code.
+Both harnesses accept `--baseline-identity` to embed the archive manifest recorded in `paired.json`.

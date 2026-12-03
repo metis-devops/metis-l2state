@@ -434,10 +434,8 @@ outside timing, compares exact bytes and complete summaries, and checks source
 and input immutability. Reconstruction layout and local cache state differ from
 the original node, so these measurements do not establish production performance.
 
-The [latest benchmark report](docs/benchmarks/README.md) covers `ovm-event-sync`
-with paired localhost HTTP RPC measurements for empty, sparse and dense event
-histories. `scripts/benchmark_sync.py` runs both sync test binaries compiled with
-the same `sync_benchmark_test.go` harness. Checkpoint byte verification runs
-outside the Go benchmark timer. The report records the exact baseline,
-reproduction instructions and evidence limits. Only the latest completed
-benchmark suite and its raw results are retained.
+The latest benchmark report covers paired `migrate` and `dump` runs on synthetic
+LevelDB fixtures, ordered code-index measurements, and `ovm-event-sync` runs
+against empty, sparse and dense localhost RPC histories. It records the baseline,
+all samples, output verification and reproduction instructions.
+[Latest benchmark report](docs/benchmarks/README.md)

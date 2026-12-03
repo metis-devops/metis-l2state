@@ -1,360 +1,3086 @@
 
+# CLI suite phase: 1k-bytecode-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  55083751 ns/op	44152240 B/op	  244697 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  46670250 ns/op	43091632 B/op	  244595 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44822792 ns/op	44151632 B/op	  244784 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45951375 ns/op	44161048 B/op	  244745 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  64615042 ns/op	44162976 B/op	  244739 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  46736166 ns/op	43088680 B/op	  244654 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40806917 ns/op	43093392 B/op	  244654 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40912667 ns/op	44133920 B/op	  244618 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40945333 ns/op	44148432 B/op	  244629 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39342084 ns/op	43090616 B/op	  244651 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40685667 ns/op	44139960 B/op	  244638 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41984958 ns/op	44135528 B/op	  244693 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39895958 ns/op	44137048 B/op	  244573 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42848709 ns/op	44141096 B/op	  244598 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40981541 ns/op	43100584 B/op	  244686 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40068125 ns/op	44140088 B/op	  244619 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39792583 ns/op	43090416 B/op	  244631 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39944292 ns/op	44143616 B/op	  244708 allocs/op
+PASS
+
+# CLI suite phase: 1k-bytecode-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  51680958 ns/op	44143328 B/op	  244569 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  95717833 ns/op	43099832 B/op	  244717 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	 163462833 ns/op	44151424 B/op	  244694 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  69832584 ns/op	44156472 B/op	  244739 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  80476667 ns/op	44149800 B/op	  244714 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  72590875 ns/op	43114600 B/op	  244810 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  57791750 ns/op	43105664 B/op	  244663 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  57355000 ns/op	44156728 B/op	  244805 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52620792 ns/op	44163416 B/op	  244721 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  60672833 ns/op	43114440 B/op	  244836 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  72467208 ns/op	44154992 B/op	  244662 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  59735958 ns/op	44151096 B/op	  244607 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52885750 ns/op	44152368 B/op	  244682 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  60456750 ns/op	44162600 B/op	  244734 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  69717084 ns/op	43098272 B/op	  244695 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  57909583 ns/op	44150640 B/op	  244585 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  56494251 ns/op	43093832 B/op	  244654 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  53843708 ns/op	44142848 B/op	  244608 allocs/op
+PASS
+
+# CLI suite phase: 10k-w2-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  66358166 ns/op	44148160 B/op	  244624 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  73514083 ns/op	43112688 B/op	  244631 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  56470124 ns/op	44145408 B/op	  244581 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  71920876 ns/op	44154760 B/op	  244707 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  89948250 ns/op	44157848 B/op	  244638 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  54417458 ns/op	43117768 B/op	  244735 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  49908584 ns/op	43103744 B/op	  244683 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  67809291 ns/op	44148008 B/op	  244671 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	 126024875 ns/op	44141176 B/op	  244465 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  76885958 ns/op	43112136 B/op	  244701 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	 103575583 ns/op	44161888 B/op	  244665 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  64815041 ns/op	44161136 B/op	  244741 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  48786708 ns/op	44166248 B/op	  244772 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  56693458 ns/op	44143856 B/op	  244607 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  53595958 ns/op	43091432 B/op	  244599 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  72603834 ns/op	44152712 B/op	  244675 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  53808917 ns/op	43106672 B/op	  244719 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  51772709 ns/op	44153776 B/op	  244703 allocs/op
+PASS
+
+# CLI suite phase: 10k-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44884167 ns/op	44148168 B/op	  244645 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41966625 ns/op	43092688 B/op	  244667 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52683541 ns/op	44145352 B/op	  244576 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45873750 ns/op	44150640 B/op	  244680 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45807917 ns/op	44150520 B/op	  244659 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45007459 ns/op	43090888 B/op	  244649 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52908917 ns/op	43110552 B/op	  244760 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43917458 ns/op	44148888 B/op	  244677 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41886583 ns/op	44151568 B/op	  244603 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40943875 ns/op	43084808 B/op	  244546 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40985042 ns/op	44153232 B/op	  244647 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41813374 ns/op	44140472 B/op	  244621 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40863750 ns/op	44144024 B/op	  244555 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39908625 ns/op	44152560 B/op	  244704 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42830292 ns/op	43115816 B/op	  244860 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40950751 ns/op	44144712 B/op	  244648 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42653958 ns/op	43103896 B/op	  244716 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40874833 ns/op	44149264 B/op	  244627 allocs/op
+PASS
+
+# CLI suite phase: 10k-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40896875 ns/op	44149032 B/op	  244714 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41848667 ns/op	43102832 B/op	  244647 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40845834 ns/op	44149904 B/op	  244621 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41936500 ns/op	44145256 B/op	  244706 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40956626 ns/op	44150360 B/op	  244717 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40921667 ns/op	43096952 B/op	  244703 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40872459 ns/op	43096432 B/op	  244634 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39926625 ns/op	44143040 B/op	  244672 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41892917 ns/op	44145184 B/op	  244662 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40920666 ns/op	43104512 B/op	  244709 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40894375 ns/op	44144240 B/op	  244601 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42924418 ns/op	44146048 B/op	  244540 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40961168 ns/op	44147544 B/op	  244650 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40950042 ns/op	44144616 B/op	  244629 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40879000 ns/op	43094432 B/op	  244644 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42053626 ns/op	44146768 B/op	  244617 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  49529333 ns/op	43100544 B/op	  244675 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41887541 ns/op	44145664 B/op	  244680 allocs/op
+PASS
+
+# CLI suite phase: 100k-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41913541 ns/op	44137896 B/op	  244622 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39913833 ns/op	43104328 B/op	  244679 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  57401750 ns/op	44155648 B/op	  244687 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  69301250 ns/op	44158688 B/op	  244662 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  54846583 ns/op	44161432 B/op	  244726 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  55978542 ns/op	43103000 B/op	  244734 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42038083 ns/op	43095256 B/op	  244706 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41854500 ns/op	44146096 B/op	  244622 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40860792 ns/op	44135456 B/op	  244569 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39865875 ns/op	43107176 B/op	  244769 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43813542 ns/op	44165400 B/op	  244626 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42762292 ns/op	44146992 B/op	  244718 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42817042 ns/op	44136832 B/op	  244602 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41964875 ns/op	44141704 B/op	  244645 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40835583 ns/op	43095880 B/op	  244680 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42914917 ns/op	44140720 B/op	  244577 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39904000 ns/op	43098544 B/op	  244698 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39801667 ns/op	44147648 B/op	  244713 allocs/op
+PASS
+
+# CLI suite phase: 10k-codes-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40886291 ns/op	44140816 B/op	  244651 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40871999 ns/op	43093064 B/op	  244648 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40851167 ns/op	44157048 B/op	  244645 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42897083 ns/op	44149752 B/op	  244629 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41008208 ns/op	44150768 B/op	  244581 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40878666 ns/op	43094088 B/op	  244713 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40892083 ns/op	43092056 B/op	  244729 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40911958 ns/op	44150904 B/op	  244673 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39860708 ns/op	44144480 B/op	  244649 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42067875 ns/op	43093280 B/op	  244710 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  47937833 ns/op	44146400 B/op	  244618 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43849625 ns/op	44152736 B/op	  244647 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40837625 ns/op	44151616 B/op	  244559 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41911959 ns/op	44148400 B/op	  244739 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39886667 ns/op	43097336 B/op	  244729 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40883042 ns/op	44132480 B/op	  244609 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40981793 ns/op	43098824 B/op	  244722 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40881875 ns/op	44140344 B/op	  244603 allocs/op
+PASS
+
+# CLI suite phase: 10k-codes-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40883625 ns/op	44150032 B/op	  244616 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  50792959 ns/op	43096000 B/op	  244644 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43918750 ns/op	44150016 B/op	  244692 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39851626 ns/op	44151488 B/op	  244662 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41016750 ns/op	44155112 B/op	  244659 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40905917 ns/op	43102032 B/op	  244721 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40965791 ns/op	43100040 B/op	  244636 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41943083 ns/op	44140248 B/op	  244560 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40962791 ns/op	44142384 B/op	  244578 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41894917 ns/op	43088120 B/op	  244647 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43806917 ns/op	44151104 B/op	  244580 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41980500 ns/op	44149064 B/op	  244647 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40950750 ns/op	44148280 B/op	  244666 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41872166 ns/op	44132968 B/op	  244646 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41409875 ns/op	43089904 B/op	  244647 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40863708 ns/op	44149288 B/op	  244668 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40997959 ns/op	43097960 B/op	  244720 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41858625 ns/op	44145104 B/op	  244682 allocs/op
+PASS
+
+# CLI suite phase: 100k-codes-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42031458 ns/op	44146464 B/op	  244613 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40757000 ns/op	43093864 B/op	  244694 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40836625 ns/op	44141352 B/op	  244587 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40868709 ns/op	44149720 B/op	  244679 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41877958 ns/op	44160200 B/op	  244653 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41884625 ns/op	43089280 B/op	  244665 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42916250 ns/op	43092840 B/op	  244589 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41842084 ns/op	44144176 B/op	  244656 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43717084 ns/op	44151808 B/op	  244620 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42821416 ns/op	43095744 B/op	  244718 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40885000 ns/op	44135968 B/op	  244593 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41125959 ns/op	44139528 B/op	  244601 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41909625 ns/op	44144608 B/op	  244702 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40929582 ns/op	44147864 B/op	  244632 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40905542 ns/op	43100648 B/op	  244637 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39898625 ns/op	44148304 B/op	  244636 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40904417 ns/op	43090480 B/op	  244676 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40942709 ns/op	44145056 B/op	  244662 allocs/op
+PASS
+
+# CLI suite phase: 100k-codes-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52002625 ns/op	44145272 B/op	  244617 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  53878708 ns/op	43102200 B/op	  244692 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  51610208 ns/op	44158800 B/op	  244623 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52727417 ns/op	44138960 B/op	  244628 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  60542959 ns/op	44156400 B/op	  244681 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  75766791 ns/op	43096872 B/op	  244608 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40883125 ns/op	43102656 B/op	  244767 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41907959 ns/op	44145872 B/op	  244586 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40958418 ns/op	44153888 B/op	  244678 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40888542 ns/op	43081496 B/op	  244696 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39991917 ns/op	44143656 B/op	  244597 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40842416 ns/op	44142152 B/op	  244657 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40774707 ns/op	44147032 B/op	  244614 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44841374 ns/op	44147488 B/op	  244660 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41841666 ns/op	43095176 B/op	  244601 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41880708 ns/op	44139504 B/op	  244662 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41992125 ns/op	43110128 B/op	  244746 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40875833 ns/op	44145288 B/op	  244657 allocs/op
+PASS
+
+# CLI suite phase: 10k-codes-w8-zstd-alloc
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41931459 ns/op	44149776 B/op	  244595 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40860334 ns/op	43103688 B/op	  244805 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41874833 ns/op	44151896 B/op	  244678 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41905333 ns/op	44136440 B/op	  244652 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43177042 ns/op	44145704 B/op	  244647 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52886166 ns/op	43111088 B/op	  244800 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41845707 ns/op	43096304 B/op	  244579 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43913751 ns/op	44142720 B/op	  244698 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42836458 ns/op	44155064 B/op	  244643 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41890542 ns/op	43099416 B/op	  244756 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41908709 ns/op	44152984 B/op	  244643 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43924625 ns/op	44144384 B/op	  244564 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42884292 ns/op	44147056 B/op	  244628 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41827083 ns/op	44138768 B/op	  244697 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42789625 ns/op	43102888 B/op	  244691 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42442500 ns/op	44159888 B/op	  244709 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42871209 ns/op	43109096 B/op	  244758 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42922000 ns/op	44145864 B/op	  244620 allocs/op
+PASS
+
+# CLI suite phase: 10k-codes-w8-none-alloc
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45942625 ns/op	44148528 B/op	  244689 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44933375 ns/op	43094392 B/op	  244683 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45074209 ns/op	44151656 B/op	  244734 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41524083 ns/op	44150376 B/op	  244716 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  47842958 ns/op	44155232 B/op	  244620 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40897000 ns/op	43093320 B/op	  244686 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39970959 ns/op	43094152 B/op	  244661 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40919000 ns/op	44138056 B/op	  244612 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39866625 ns/op	44156536 B/op	  244659 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39853751 ns/op	43097280 B/op	  244670 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40990208 ns/op	44147384 B/op	  244587 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40837333 ns/op	44147832 B/op	  244604 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39822834 ns/op	44148744 B/op	  244633 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41769334 ns/op	44145560 B/op	  244661 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40905583 ns/op	43104600 B/op	  244674 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39858084 ns/op	44137120 B/op	  244570 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40931584 ns/op	43090400 B/op	  244643 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41889999 ns/op	44139272 B/op	  244558 allocs/op
+PASS
+
+# CLI suite phase: 100k-codes-w8-zstd-alloc
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42979584 ns/op	44135944 B/op	  244623 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41036250 ns/op	43091144 B/op	  244586 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  43931333 ns/op	44152584 B/op	  244635 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41940542 ns/op	44146368 B/op	  244667 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41823875 ns/op	44136840 B/op	  244602 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40906083 ns/op	43094024 B/op	  244618 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41969666 ns/op	43101304 B/op	  244696 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41869000 ns/op	44139472 B/op	  244614 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40941333 ns/op	44146368 B/op	  244582 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41811250 ns/op	43095512 B/op	  244666 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41802751 ns/op	44133768 B/op	  244577 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42166083 ns/op	44137528 B/op	  244626 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41968751 ns/op	44157176 B/op	  244691 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41878792 ns/op	44143064 B/op	  244640 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39817500 ns/op	43094816 B/op	  244661 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40874083 ns/op	44134560 B/op	  244540 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39890250 ns/op	43086904 B/op	  244689 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42815792 ns/op	44145416 B/op	  244571 allocs/op
+PASS
+
+# CLI suite phase: 100k-codes-w8-none-alloc
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40819834 ns/op	44140936 B/op	  244553 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40785208 ns/op	43098280 B/op	  244621 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39912958 ns/op	44139984 B/op	  244696 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41006792 ns/op	44135616 B/op	  244604 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41834541 ns/op	44155880 B/op	  244580 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44033000 ns/op	43104560 B/op	  244792 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40840542 ns/op	43109320 B/op	  244729 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40869666 ns/op	44139576 B/op	  244633 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39854458 ns/op	44151400 B/op	  244643 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40872750 ns/op	43100096 B/op	  244723 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41903917 ns/op	44158984 B/op	  244675 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42951541 ns/op	44146096 B/op	  244626 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42850333 ns/op	44143400 B/op	  244555 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41827083 ns/op	44143264 B/op	  244621 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40961709 ns/op	43098896 B/op	  244716 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39859584 ns/op	44141832 B/op	  244617 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40843292 ns/op	43109784 B/op	  244690 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40963250 ns/op	44134896 B/op	  244630 allocs/op
+PASS
+
+# CLI suite phase: 32x1025-storage-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45759833 ns/op	44148088 B/op	  244796 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41755167 ns/op	43087128 B/op	  244624 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42833042 ns/op	44149864 B/op	  244639 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39868375 ns/op	44145176 B/op	  244607 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42937084 ns/op	44150504 B/op	  244606 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41590041 ns/op	43083432 B/op	  244580 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41804292 ns/op	43093648 B/op	  244694 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42904750 ns/op	44143304 B/op	  244588 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40915541 ns/op	44152136 B/op	  244634 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39878708 ns/op	43093408 B/op	  244664 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39843958 ns/op	44147312 B/op	  244681 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39930792 ns/op	44140760 B/op	  244627 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40947041 ns/op	44146024 B/op	  244554 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40040250 ns/op	44151064 B/op	  244686 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39945958 ns/op	43095920 B/op	  244668 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45791792 ns/op	44149512 B/op	  244674 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40935500 ns/op	43088056 B/op	  244725 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  46762418 ns/op	44146896 B/op	  244521 allocs/op
+PASS
+
+# CLI suite phase: 1m-storage-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52697376 ns/op	44143648 B/op	  244669 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  49091333 ns/op	43096248 B/op	  244627 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  48814708 ns/op	44166560 B/op	  244672 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  59869792 ns/op	44148632 B/op	  244687 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  46898500 ns/op	44134904 B/op	  244560 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  44987416 ns/op	43091760 B/op	  244682 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39822959 ns/op	43095008 B/op	  244715 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  47845750 ns/op	44140192 B/op	  244720 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  89237834 ns/op	44146552 B/op	  244635 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  61754209 ns/op	43084920 B/op	  244627 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  67752250 ns/op	44172064 B/op	  244768 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	 103576168 ns/op	44148600 B/op	  244527 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  73532459 ns/op	44145128 B/op	  244609 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  97754708 ns/op	44165440 B/op	  244680 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  72697291 ns/op	43104792 B/op	  244732 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  95633667 ns/op	44147720 B/op	  244592 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  52696000 ns/op	43093800 B/op	  244528 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  56649875 ns/op	44149808 B/op	  244659 allocs/op
+PASS
+
+# CLI suite phase: 1m-storage-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41806541 ns/op	44136568 B/op	  244631 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41840583 ns/op	43098584 B/op	  244631 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40782792 ns/op	44141896 B/op	  244598 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40897667 ns/op	44135952 B/op	  244603 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39925791 ns/op	44143640 B/op	  244618 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39838875 ns/op	43091720 B/op	  244646 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39910583 ns/op	43090672 B/op	  244615 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39870083 ns/op	44142992 B/op	  244625 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40870333 ns/op	44148928 B/op	  244570 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39876959 ns/op	43088744 B/op	  244643 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39952000 ns/op	44156672 B/op	  244712 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39895126 ns/op	44144456 B/op	  244681 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39860750 ns/op	44139640 B/op	  244588 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41910250 ns/op	44142960 B/op	  244545 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40785542 ns/op	43087088 B/op	  244625 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40948126 ns/op	44150128 B/op	  244600 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41866959 ns/op	43099472 B/op	  244664 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40882500 ns/op	44132168 B/op	  244605 allocs/op
+PASS
+
+# CLI suite phase: 1m-storage-w8-zstd-overlay
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41916542 ns/op	44137640 B/op	  244592 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41929918 ns/op	43093760 B/op	  244596 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40856916 ns/op	44153168 B/op	  244603 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41876501 ns/op	44146736 B/op	  244666 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41835293 ns/op	44147240 B/op	  244669 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42963708 ns/op	43088552 B/op	  244674 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41895458 ns/op	43098024 B/op	  244668 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  42011916 ns/op	44149008 B/op	  244663 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40870833 ns/op	44141024 B/op	  244596 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  41976792 ns/op	43088592 B/op	  244677 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  45604875 ns/op	44145400 B/op	  244530 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40795542 ns/op	44144864 B/op	  244730 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  39911958 ns/op	44144928 B/op	  244656 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40871291 ns/op	44139832 B/op	  244534 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40824583 ns/op	43096400 B/op	  244668 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40893542 ns/op	44139176 B/op	  244637 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40835292 ns/op	43087752 B/op	  244594 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkMigrate    	       1	  40945042 ns/op	44144800 B/op	  244626 allocs/op
+PASS
+
+# CLI suite phase: dump-1k-bytecode-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30805250 ns/op	39834152 B/op	  204495 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28959166 ns/op	38780952 B/op	  204438 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28871500 ns/op	38785248 B/op	  204486 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28861208 ns/op	39831976 B/op	  204475 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28901083 ns/op	38776816 B/op	  204457 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28883959 ns/op	38771104 B/op	  204426 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28854709 ns/op	38780344 B/op	  204477 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28977417 ns/op	39832240 B/op	  204454 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28864917 ns/op	38784328 B/op	  204464 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28987709 ns/op	38787392 B/op	  204514 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28871917 ns/op	38777920 B/op	  204446 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29821833 ns/op	39826560 B/op	  204443 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28863834 ns/op	38770136 B/op	  204441 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28914750 ns/op	39826536 B/op	  204482 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29870208 ns/op	38778592 B/op	  204466 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28946125 ns/op	38769872 B/op	  204431 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28969501 ns/op	38781632 B/op	  204484 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28897750 ns/op	39830088 B/op	  204462 allocs/op
+PASS
+
+# CLI suite phase: dump-1k-bytecode-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29818834 ns/op	39827312 B/op	  204449 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29804458 ns/op	38784960 B/op	  204485 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30933459 ns/op	38778616 B/op	  204447 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29662751 ns/op	39835712 B/op	  204469 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32953333 ns/op	38789760 B/op	  204474 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32586292 ns/op	38782368 B/op	  204454 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30886875 ns/op	38768456 B/op	  204411 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31853458 ns/op	39834224 B/op	  204479 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31841416 ns/op	38782304 B/op	  204475 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30824792 ns/op	38778040 B/op	  204431 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30830792 ns/op	38786336 B/op	  204468 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30931709 ns/op	39834736 B/op	  204464 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29002208 ns/op	38783944 B/op	  204483 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30944417 ns/op	39835408 B/op	  204466 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29722042 ns/op	38771552 B/op	  204412 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28954126 ns/op	38781832 B/op	  204449 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28863583 ns/op	38771504 B/op	  204420 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29638041 ns/op	39835496 B/op	  204489 allocs/op
+PASS
+
+# CLI suite phase: dump-10k-w2-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28828499 ns/op	39823704 B/op	  204448 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28998833 ns/op	38775712 B/op	  204433 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28837542 ns/op	38770888 B/op	  204439 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30901291 ns/op	39838672 B/op	  204491 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31094416 ns/op	38801960 B/op	  204500 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29762125 ns/op	38784056 B/op	  204480 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29134333 ns/op	38776784 B/op	  204446 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30280708 ns/op	39840760 B/op	  204484 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28933666 ns/op	38778376 B/op	  204472 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29839583 ns/op	38774184 B/op	  204469 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28900000 ns/op	38783808 B/op	  204452 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29798333 ns/op	39840216 B/op	  204491 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29073542 ns/op	38785888 B/op	  204460 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31942250 ns/op	39837736 B/op	  204466 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28790375 ns/op	38774688 B/op	  204431 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30704001 ns/op	38780640 B/op	  204457 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28978959 ns/op	38781672 B/op	  204468 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29937250 ns/op	39832976 B/op	  204452 allocs/op
+PASS
+
+# CLI suite phase: dump-10k-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29893959 ns/op	39824840 B/op	  204443 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28834167 ns/op	38768376 B/op	  204449 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28990791 ns/op	38781352 B/op	  204482 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28906750 ns/op	39828272 B/op	  204465 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29030583 ns/op	38779960 B/op	  204441 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28930792 ns/op	38775424 B/op	  204445 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28841083 ns/op	38769360 B/op	  204414 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28922709 ns/op	39826552 B/op	  204454 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29965958 ns/op	38780016 B/op	  204442 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28888958 ns/op	38788904 B/op	  204502 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29794458 ns/op	38784968 B/op	  204489 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29443959 ns/op	39836984 B/op	  204487 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30167292 ns/op	38776256 B/op	  204445 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28810126 ns/op	39830296 B/op	  204470 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30030750 ns/op	38782112 B/op	  204432 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28962251 ns/op	38770248 B/op	  204470 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28097584 ns/op	38783880 B/op	  204481 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28862459 ns/op	39835480 B/op	  204493 allocs/op
+PASS
+
+# CLI suite phase: dump-10k-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29815916 ns/op	39837688 B/op	  204475 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28880876 ns/op	38780216 B/op	  204455 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28865459 ns/op	38785464 B/op	  204483 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29233668 ns/op	39836688 B/op	  204478 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28634375 ns/op	38772568 B/op	  204447 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29855291 ns/op	38775288 B/op	  204442 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29376667 ns/op	38776392 B/op	  204448 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28871417 ns/op	39834416 B/op	  204489 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29932125 ns/op	38793816 B/op	  204482 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29846416 ns/op	38783672 B/op	  204439 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28991333 ns/op	38787952 B/op	  204471 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28849708 ns/op	39834296 B/op	  204480 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28962333 ns/op	38786144 B/op	  204472 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29145667 ns/op	39836544 B/op	  204468 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28597291 ns/op	38781288 B/op	  204456 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28125958 ns/op	38786520 B/op	  204459 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29027667 ns/op	38770008 B/op	  204439 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28334667 ns/op	39826728 B/op	  204442 allocs/op
+PASS
+
+# CLI suite phase: dump-100k-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30007999 ns/op	39829928 B/op	  204486 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28916833 ns/op	38776976 B/op	  204427 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28965875 ns/op	38778792 B/op	  204456 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28950208 ns/op	39827592 B/op	  204448 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29827125 ns/op	38786432 B/op	  204478 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29853959 ns/op	38786440 B/op	  204441 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28944250 ns/op	38780792 B/op	  204441 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29844792 ns/op	39833800 B/op	  204502 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30809083 ns/op	38782688 B/op	  204489 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29023166 ns/op	38783184 B/op	  204441 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28897001 ns/op	38785456 B/op	  204497 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28945084 ns/op	39837456 B/op	  204467 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29105832 ns/op	38789672 B/op	  204495 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29495667 ns/op	39835872 B/op	  204475 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29803041 ns/op	38787968 B/op	  204498 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28420167 ns/op	38785248 B/op	  204447 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29799542 ns/op	38774112 B/op	  204439 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30930542 ns/op	39837792 B/op	  204494 allocs/op
+PASS
+
+# CLI suite phase: dump-10k-codes-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29861125 ns/op	39838320 B/op	  204510 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30375750 ns/op	38771936 B/op	  204419 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28778083 ns/op	38778320 B/op	  204440 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28957458 ns/op	39832112 B/op	  204463 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28814375 ns/op	38788424 B/op	  204491 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29878417 ns/op	38780456 B/op	  204447 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28984375 ns/op	38784240 B/op	  204493 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29974333 ns/op	39831968 B/op	  204484 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28834667 ns/op	38777032 B/op	  204477 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29784124 ns/op	38781288 B/op	  204484 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29781168 ns/op	38788848 B/op	  204463 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29908875 ns/op	39835288 B/op	  204475 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30681875 ns/op	38784104 B/op	  204480 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28923125 ns/op	39844952 B/op	  204484 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29997459 ns/op	38776032 B/op	  204454 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29876707 ns/op	38792240 B/op	  204493 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28878291 ns/op	38775832 B/op	  204425 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29184709 ns/op	39830528 B/op	  204468 allocs/op
+PASS
+
+# CLI suite phase: dump-10k-codes-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30132541 ns/op	39830936 B/op	  204448 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28862750 ns/op	38784968 B/op	  204462 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29500376 ns/op	38786632 B/op	  204463 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28909583 ns/op	39828928 B/op	  204491 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29818625 ns/op	38792008 B/op	  204490 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28912292 ns/op	38778944 B/op	  204434 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29158583 ns/op	38768328 B/op	  204433 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30835167 ns/op	39839880 B/op	  204507 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30219292 ns/op	38783336 B/op	  204478 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28903000 ns/op	38776480 B/op	  204463 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28846541 ns/op	38785872 B/op	  204454 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30454875 ns/op	39828160 B/op	  204458 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31433958 ns/op	38793696 B/op	  204490 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28806250 ns/op	39828136 B/op	  204459 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32204209 ns/op	38789000 B/op	  204495 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28909958 ns/op	38791424 B/op	  204492 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29314958 ns/op	38774928 B/op	  204440 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29888293 ns/op	39837640 B/op	  204503 allocs/op
+PASS
+
+# CLI suite phase: dump-100k-codes-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  33234625 ns/op	39839248 B/op	  204493 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30092708 ns/op	38769024 B/op	  204423 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29993708 ns/op	38775176 B/op	  204420 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29815875 ns/op	39833440 B/op	  204497 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28756917 ns/op	38777632 B/op	  204447 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28758501 ns/op	38773984 B/op	  204420 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28849250 ns/op	38772440 B/op	  204430 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28837667 ns/op	39830896 B/op	  204447 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28934125 ns/op	38788064 B/op	  204507 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28898126 ns/op	38774584 B/op	  204431 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29755208 ns/op	38789448 B/op	  204508 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  33806458 ns/op	39845848 B/op	  204506 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31680208 ns/op	38779384 B/op	  204437 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32760083 ns/op	39829328 B/op	  204454 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30600917 ns/op	38782488 B/op	  204439 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30361875 ns/op	38776280 B/op	  204438 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31645876 ns/op	38775256 B/op	  204429 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29984875 ns/op	39834616 B/op	  204495 allocs/op
+PASS
+
+# CLI suite phase: dump-100k-codes-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30901208 ns/op	39830272 B/op	  204468 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29799500 ns/op	38772624 B/op	  204429 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29897041 ns/op	38778480 B/op	  204443 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28893917 ns/op	39828600 B/op	  204461 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  27981709 ns/op	38770264 B/op	  204440 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29865834 ns/op	38783208 B/op	  204468 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  27904833 ns/op	38768080 B/op	  204421 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28863792 ns/op	39835504 B/op	  204475 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30928750 ns/op	38789752 B/op	  204485 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32163208 ns/op	38784848 B/op	  204433 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31912292 ns/op	38785056 B/op	  204476 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30887959 ns/op	39835272 B/op	  204469 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29877084 ns/op	38784928 B/op	  204484 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31905584 ns/op	39832912 B/op	  204449 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31820291 ns/op	38783024 B/op	  204463 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30943917 ns/op	38775488 B/op	  204434 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28979625 ns/op	38770608 B/op	  204456 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28852416 ns/op	39832400 B/op	  204444 allocs/op
+PASS
+
+# CLI suite phase: dump-32x1025-storage-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29984792 ns/op	39822480 B/op	  204442 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29856042 ns/op	38775808 B/op	  204453 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31846751 ns/op	38789224 B/op	  204498 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28891292 ns/op	39827376 B/op	  204457 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29909416 ns/op	38775864 B/op	  204459 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28816167 ns/op	38771944 B/op	  204426 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29921125 ns/op	38768576 B/op	  204438 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28837334 ns/op	39838000 B/op	  204473 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29975709 ns/op	38779680 B/op	  204458 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28912375 ns/op	38773200 B/op	  204444 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29902834 ns/op	38786056 B/op	  204467 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31013958 ns/op	39833408 B/op	  204461 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29030374 ns/op	38785704 B/op	  204459 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28827792 ns/op	39834600 B/op	  204478 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28880417 ns/op	38778040 B/op	  204452 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31809624 ns/op	38777080 B/op	  204441 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31920333 ns/op	38760272 B/op	  204396 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28852709 ns/op	39826024 B/op	  204438 allocs/op
+PASS
+
+# CLI suite phase: dump-1m-storage-w8-zstd
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29916084 ns/op	39838288 B/op	  204495 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29838959 ns/op	38787384 B/op	  204503 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  48752292 ns/op	38788280 B/op	  204471 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  37886333 ns/op	39833600 B/op	  204486 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  37774042 ns/op	38778520 B/op	  204476 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  33884125 ns/op	38771944 B/op	  204454 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30623916 ns/op	38773360 B/op	  204420 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32630250 ns/op	39823760 B/op	  204444 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29827416 ns/op	38773712 B/op	  204445 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28940334 ns/op	38776624 B/op	  204454 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28989458 ns/op	38779272 B/op	  204486 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29891250 ns/op	39839024 B/op	  204494 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30990832 ns/op	38777696 B/op	  204430 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31120208 ns/op	39837400 B/op	  204478 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28933916 ns/op	38775176 B/op	  204434 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  30886292 ns/op	38776672 B/op	  204440 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  31956624 ns/op	38778512 B/op	  204430 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  49663874 ns/op	39845048 B/op	  204488 allocs/op
+PASS
+
+# CLI suite phase: dump-1m-storage-w8-none
+pair=0 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29882084 ns/op	39830192 B/op	  204457 allocs/op
+PASS
+pair=0 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29832793 ns/op	38778960 B/op	  204484 allocs/op
+PASS
+pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29984541 ns/op	38784224 B/op	  204474 allocs/op
+PASS
+pair=1 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28850334 ns/op	39824424 B/op	  204457 allocs/op
+PASS
+pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28838208 ns/op	38782328 B/op	  204470 allocs/op
+PASS
+pair=1 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28861583 ns/op	38765368 B/op	  204454 allocs/op
+PASS
+pair=2 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28940209 ns/op	38773520 B/op	  204428 allocs/op
+PASS
+pair=2 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28831208 ns/op	39834936 B/op	  204436 allocs/op
+PASS
+pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  29917584 ns/op	38776984 B/op	  204458 allocs/op
+PASS
+pair=3 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  32870250 ns/op	38782216 B/op	  204446 allocs/op
+PASS
+pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28908250 ns/op	38770144 B/op	  204421 allocs/op
+PASS
+pair=3 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28902124 ns/op	39828912 B/op	  204469 allocs/op
+PASS
+pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28864208 ns/op	38781520 B/op	  204492 allocs/op
+PASS
+pair=4 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28948458 ns/op	39833176 B/op	  204491 allocs/op
+PASS
+pair=4 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28871376 ns/op	38769512 B/op	  204407 allocs/op
+PASS
+pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28933709 ns/op	38781008 B/op	  204486 allocs/op
+PASS
+pair=5 implementation=current-none
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28937959 ns/op	38769632 B/op	  204434 allocs/op
+PASS
+pair=5 implementation=current-memory
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkDump    	       1	  28878084 ns/op	39833424 B/op	  204463 allocs/op
+PASS
+
+# Index 10000/shared pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    681000 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    684667 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    700291 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    686376 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    683333 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    642416 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    700749 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    664083 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    657416 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    662083 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    651208 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/shared pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/shared/ordered         	       1	    671250 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    684666 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    726167 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    704042 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    743625 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    696542 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    719167 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    752208 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    725750 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    744918 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    717500 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    715125 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/overlap pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/overlap/ordered         	       1	    736125 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2089416 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2048957 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2070499 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2016667 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2088416 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2108792 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2016083 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2079041 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2062125 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2079792 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2072541 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 10000/repeated pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/10000/repeated/ordered         	       1	   2047918 ns/op	 1978792 B/op	      99 allocs/op
+PASS
+
+# Index 100000/shared pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6496293 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6142666 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6240917 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6613750 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6266583 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6330042 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6076041 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6351042 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6320334 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6161208 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6120667 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/shared pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/shared/ordered         	       1	   6399416 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6827291 ns/op	16609304 B/op	     642 allocs/op
+PASS
+
+# Index 100000/overlap pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6664459 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6750125 ns/op	16614768 B/op	     648 allocs/op
+PASS
+
+# Index 100000/overlap pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6513917 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6791958 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6450042 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   7403167 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6765834 ns/op	16614768 B/op	     648 allocs/op
+PASS
+
+# Index 100000/overlap pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6888041 ns/op	16609304 B/op	     642 allocs/op
+PASS
+
+# Index 100000/overlap pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6876083 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6622958 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/overlap pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/overlap/ordered         	       1	   6730168 ns/op	16614768 B/op	     648 allocs/op
+PASS
+
+# Index 100000/repeated pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22286167 ns/op	16614768 B/op	     648 allocs/op
+PASS
+
+# Index 100000/repeated pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22438292 ns/op	16609304 B/op	     642 allocs/op
+PASS
+
+# Index 100000/repeated pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  21855041 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22604791 ns/op	16609304 B/op	     642 allocs/op
+PASS
+
+# Index 100000/repeated pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  23404000 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  23613667 ns/op	16614768 B/op	     648 allocs/op
+PASS
+
+# Index 100000/repeated pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  23111375 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22909833 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22229624 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  21995874 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22172875 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 100000/repeated pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/100000/repeated/ordered         	       1	  22326791 ns/op	16609192 B/op	     641 allocs/op
+PASS
+
+# Index 1000000/shared pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 102928458 ns/op	240976296 B/op	    9183 allocs/op
+PASS
+
+# Index 1000000/shared pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	  98149543 ns/op	241369768 B/op	    9199 allocs/op
+PASS
+
+# Index 1000000/shared pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	  97434125 ns/op	241173032 B/op	    9191 allocs/op
+PASS
+
+# Index 1000000/shared pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 109765875 ns/op	241074664 B/op	    9187 allocs/op
+PASS
+
+# Index 1000000/shared pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 102237792 ns/op	240981872 B/op	    9190 allocs/op
+PASS
+
+# Index 1000000/shared pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 104948751 ns/op	241173144 B/op	    9192 allocs/op
+PASS
+
+# Index 1000000/shared pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 106697458 ns/op	240681192 B/op	    9171 allocs/op
+PASS
+
+# Index 1000000/shared pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 110946541 ns/op	241173144 B/op	    9192 allocs/op
+PASS
+
+# Index 1000000/shared pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 102621166 ns/op	241080240 B/op	    9194 allocs/op
+PASS
+
+# Index 1000000/shared pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	  96759416 ns/op	241173256 B/op	    9193 allocs/op
+PASS
+
+# Index 1000000/shared pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 103930750 ns/op	241271400 B/op	    9195 allocs/op
+PASS
+
+# Index 1000000/shared pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/shared/ordered         	       1	 110276500 ns/op	240883616 B/op	    9187 allocs/op
+PASS
+
+# Index 1000000/overlap pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 108931708 ns/op	240976632 B/op	    9186 allocs/op
+PASS
+
+# Index 1000000/overlap pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 106487959 ns/op	241074664 B/op	    9187 allocs/op
+PASS
+
+# Index 1000000/overlap pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 110790417 ns/op	240692344 B/op	    9185 allocs/op
+PASS
+
+# Index 1000000/overlap pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 109261291 ns/op	241173032 B/op	    9191 allocs/op
+PASS
+
+# Index 1000000/overlap pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 109776167 ns/op	241080464 B/op	    9196 allocs/op
+PASS
+
+# Index 1000000/overlap pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 108314291 ns/op	241369768 B/op	    9199 allocs/op
+PASS
+
+# Index 1000000/overlap pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 109434249 ns/op	241369880 B/op	    9200 allocs/op
+PASS
+
+# Index 1000000/overlap pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 108641042 ns/op	241074664 B/op	    9187 allocs/op
+PASS
+
+# Index 1000000/overlap pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 111986875 ns/op	241080240 B/op	    9194 allocs/op
+PASS
+
+# Index 1000000/overlap pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 111406833 ns/op	241173032 B/op	    9191 allocs/op
+PASS
+
+# Index 1000000/overlap pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 107906707 ns/op	241178720 B/op	    9199 allocs/op
+PASS
+
+# Index 1000000/overlap pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/overlap/ordered         	       1	 107882292 ns/op	240981872 B/op	    9190 allocs/op
+PASS
+
+# Index 1000000/repeated pair=0 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 684017541 ns/op	240883504 B/op	    9186 allocs/op
+PASS
+
+# Index 1000000/repeated pair=0 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 670736625 ns/op	241375344 B/op	    9206 allocs/op
+PASS
+
+# Index 1000000/repeated pair=1 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 644388584 ns/op	241173256 B/op	    9193 allocs/op
+PASS
+
+# Index 1000000/repeated pair=1 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 652522542 ns/op	241173032 B/op	    9191 allocs/op
+PASS
+
+# Index 1000000/repeated pair=2 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 651466083 ns/op	240976408 B/op	    9184 allocs/op
+PASS
+
+# Index 1000000/repeated pair=2 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 638802917 ns/op	241173144 B/op	    9192 allocs/op
+PASS
+
+# Index 1000000/repeated pair=3 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 675196292 ns/op	241178608 B/op	    9198 allocs/op
+PASS
+
+# Index 1000000/repeated pair=3 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 656359041 ns/op	241369768 B/op	    9199 allocs/op
+PASS
+
+# Index 1000000/repeated pair=4 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 647816000 ns/op	241173144 B/op	    9192 allocs/op
+PASS
+
+# Index 1000000/repeated pair=4 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 663960958 ns/op	240582936 B/op	    9168 allocs/op
+PASS
+
+# Index 1000000/repeated pair=5 implementation=current
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 659450999 ns/op	241375344 B/op	    9206 allocs/op
+PASS
+
+# Index 1000000/repeated pair=5 implementation=baseline
+pkg: github.com/metis-devops/metis-l2state/internal/migration
+BenchmarkCodeHashIndex/1000000/repeated/ordered         	       1	 671806124 ns/op	240785136 B/op	    9182 allocs/op
+PASS
+
 # Sync empty pair=0 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 207325041 ns/op	      2007 headers/op	         2.000 logs/op	69643424 B/op	  791152 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  17551042 ns/op	        11.00 headers/op	         2.000 logs/op	  646424 B/op	    5825 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=0 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	  14939292 ns/op	        11.00 headers/op	         2.000 logs/op	  658248 B/op	    5843 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  15733666 ns/op	        11.00 headers/op	         2.000 logs/op	  658120 B/op	    5852 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=1 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	  12123291 ns/op	        11.00 headers/op	         2.000 logs/op	  658824 B/op	    5845 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  13886375 ns/op	        11.00 headers/op	         2.000 logs/op	  658392 B/op	    5844 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=1 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 195350500 ns/op	      2007 headers/op	         2.000 logs/op	69407528 B/op	  791480 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  12095750 ns/op	        11.00 headers/op	         2.000 logs/op	  661480 B/op	    5862 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=2 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 182957042 ns/op	      2007 headers/op	         2.000 logs/op	68881000 B/op	  790704 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  12330791 ns/op	        11.00 headers/op	         2.000 logs/op	  660800 B/op	    5859 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=2 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	  10386708 ns/op	        11.00 headers/op	         2.000 logs/op	  660184 B/op	    5856 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  12484750 ns/op	        11.00 headers/op	         2.000 logs/op	  646264 B/op	    5825 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=3 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	   9172541 ns/op	        11.00 headers/op	         2.000 logs/op	  660360 B/op	    5854 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  11055209 ns/op	        11.00 headers/op	         2.000 logs/op	  663432 B/op	    5873 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=3 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 183850416 ns/op	      2007 headers/op	         2.000 logs/op	69536672 B/op	  791219 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  11755917 ns/op	        11.00 headers/op	         2.000 logs/op	  658112 B/op	    5842 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=4 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 180836459 ns/op	      2007 headers/op	         2.000 logs/op	68790200 B/op	  790484 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  11124417 ns/op	        11.00 headers/op	         2.000 logs/op	  658088 B/op	    5843 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=4 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	   9690667 ns/op	        11.00 headers/op	         2.000 logs/op	  659448 B/op	    5850 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  11220875 ns/op	        11.00 headers/op	         2.000 logs/op	  658296 B/op	    5844 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=5 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	   9298792 ns/op	        11.00 headers/op	         2.000 logs/op	  659752 B/op	    5844 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  11144750 ns/op	        11.00 headers/op	         2.000 logs/op	  658184 B/op	    5843 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync empty pair=5 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/empty-16         	       1	 182219500 ns/op	      2007 headers/op	         2.000 logs/op	70247424 B/op	  791674 allocs/op
---- BENCH: BenchmarkSyncBoundary/empty-16
+BenchmarkSyncBoundary/empty         	       1	  10957250 ns/op	        11.00 headers/op	         2.000 logs/op	  659304 B/op	    5856 allocs/op
+--- BENCH: BenchmarkSyncBoundary/empty
     sync_benchmark_test.go:146: CHECKPOINT sha256=cef531c10f4eaa250fe990804ee8d6f2894b40e1398334b86f6b9b40915bb051 blocks=2000 allowances=0 members=0
 PASS
 
 # Sync sparse pair=0 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 182587458 ns/op	      2007 headers/op	         2.000 logs/op	69712280 B/op	  794682 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12961584 ns/op	        11.00 headers/op	         2.000 logs/op	  929176 B/op	    9417 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=0 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  10643500 ns/op	        11.00 headers/op	         2.000 logs/op	 1087224 B/op	    9508 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12225459 ns/op	        11.00 headers/op	         2.000 logs/op	 1095712 B/op	    9550 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=1 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  10950292 ns/op	        11.00 headers/op	         2.000 logs/op	 1151696 B/op	    9515 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12983167 ns/op	        11.00 headers/op	         2.000 logs/op	  983440 B/op	    9413 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=1 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 182744792 ns/op	      2007 headers/op	         2.000 logs/op	69852936 B/op	  794963 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  13024791 ns/op	        11.00 headers/op	         2.000 logs/op	  998672 B/op	    9450 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=2 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 193054041 ns/op	      2007 headers/op	         2.000 logs/op	70094512 B/op	  795426 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12891000 ns/op	        11.00 headers/op	         2.000 logs/op	 1042016 B/op	    9458 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=2 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  11471834 ns/op	        11.00 headers/op	         2.000 logs/op	 1018752 B/op	    9481 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  11954500 ns/op	        11.00 headers/op	         2.000 logs/op	 1044344 B/op	    9459 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=3 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  10647959 ns/op	        11.00 headers/op	         2.000 logs/op	 1148576 B/op	    9555 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  11236833 ns/op	        11.00 headers/op	         2.000 logs/op	 1174096 B/op	    9577 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=3 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 194920208 ns/op	      2007 headers/op	         2.000 logs/op	70580640 B/op	  795008 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  11592250 ns/op	        11.00 headers/op	         2.000 logs/op	 1047888 B/op	    9499 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=4 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 195949833 ns/op	      2007 headers/op	         2.000 logs/op	70714448 B/op	  795907 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12327250 ns/op	        11.00 headers/op	         2.000 logs/op	 1069672 B/op	    9525 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=4 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  11456833 ns/op	        11.00 headers/op	         2.000 logs/op	 1102048 B/op	    9532 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12151709 ns/op	        11.00 headers/op	         2.000 logs/op	 1033520 B/op	    9446 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=5 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	  10897792 ns/op	        11.00 headers/op	         2.000 logs/op	  965440 B/op	    9370 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  11907000 ns/op	        11.00 headers/op	         2.000 logs/op	 1064104 B/op	    9508 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync sparse pair=5 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/sparse-16         	       1	 197700375 ns/op	      2007 headers/op	         2.000 logs/op	70641632 B/op	  795711 allocs/op
---- BENCH: BenchmarkSyncBoundary/sparse-16
+BenchmarkSyncBoundary/sparse         	       1	  12092500 ns/op	        11.00 headers/op	         2.000 logs/op	 1067664 B/op	    9547 allocs/op
+--- BENCH: BenchmarkSyncBoundary/sparse
     sync_benchmark_test.go:146: CHECKPOINT sha256=7b7efd9fea2186bd0dd68832437244fe404e28f0e274c62da6ae46b600af8c00 blocks=2000 allowances=10 members=10
 PASS
 
 # Sync dense pair=0 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 245148667 ns/op	      2007 headers/op	         2.000 logs/op	123838048 B/op	 1426089 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77353458 ns/op	        11.00 headers/op	         2.000 logs/op	59574344 B/op	  645021 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=0 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  76113750 ns/op	        11.00 headers/op	         2.000 logs/op	59426064 B/op	  644908 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77947500 ns/op	        11.00 headers/op	         2.000 logs/op	59505472 B/op	  647087 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=1 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  77321250 ns/op	        11.00 headers/op	         2.000 logs/op	59493624 B/op	  644979 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77797125 ns/op	        11.00 headers/op	         2.000 logs/op	59690960 B/op	  646940 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=1 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 256574042 ns/op	      2007 headers/op	         2.000 logs/op	123096744 B/op	 1425673 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77670250 ns/op	        11.00 headers/op	         2.000 logs/op	59536456 B/op	  645003 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=2 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 246494500 ns/op	      2007 headers/op	         2.000 logs/op	123246424 B/op	 1425484 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77008958 ns/op	        11.00 headers/op	         2.000 logs/op	59552408 B/op	  645013 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=2 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  77411416 ns/op	        11.00 headers/op	         2.000 logs/op	59395952 B/op	  644779 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77231959 ns/op	        11.00 headers/op	         2.000 logs/op	59603712 B/op	  646934 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=3 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  77495208 ns/op	        11.00 headers/op	         2.000 logs/op	59565200 B/op	  644961 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77521417 ns/op	        11.00 headers/op	         2.000 logs/op	59701672 B/op	  647144 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=3 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 252934666 ns/op	      2007 headers/op	         2.000 logs/op	123270928 B/op	 1425571 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77314875 ns/op	        11.00 headers/op	         2.000 logs/op	59468408 B/op	  644917 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=4 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 242909084 ns/op	      2007 headers/op	         2.000 logs/op	122367592 B/op	 1424846 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77648416 ns/op	        11.00 headers/op	         2.000 logs/op	59581424 B/op	  644992 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=4 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  75886542 ns/op	        11.00 headers/op	         2.000 logs/op	59531920 B/op	  644963 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77059958 ns/op	        11.00 headers/op	         2.000 logs/op	59523440 B/op	  646959 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=5 variant=current
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	  75558709 ns/op	        11.00 headers/op	         2.000 logs/op	59506544 B/op	  644855 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77877459 ns/op	        11.00 headers/op	         2.000 logs/op	59439952 B/op	  646753 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS
 
 # Sync dense pair=5 variant=baseline
-goos: darwin
-goarch: arm64
 pkg: github.com/metis-devops/metis-l2state/internal/ovmevents
-cpu: Apple M3 Max
-BenchmarkSyncBoundary/dense-16         	       1	 253776334 ns/op	      2007 headers/op	         2.000 logs/op	122799168 B/op	 1425006 allocs/op
---- BENCH: BenchmarkSyncBoundary/dense-16
+BenchmarkSyncBoundary/dense         	       1	  77076750 ns/op	        11.00 headers/op	         2.000 logs/op	59565184 B/op	  645135 allocs/op
+--- BENCH: BenchmarkSyncBoundary/dense
     sync_benchmark_test.go:146: CHECKPOINT sha256=454c31886d7d2f1429239d3a02e8bdbf301fae7d369ab4424ccf0bc821f78b10 blocks=2000 allowances=2000 members=2000
 PASS

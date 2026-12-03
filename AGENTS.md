@@ -48,7 +48,7 @@ The separate `ovm-event-sync` executable builds resumable RPC event checkpoints.
   Do not add legacy decoders, compatibility modes or format converters. Keep the
   documented format and frozen corpus aligned with the current implementation;
   review intentional fixture changes explicitly, never silently regenerate them.
-- Preserve Go 1.27.2, geth v1.17.8 and the independently pinned legacy fixture module
+- Preserve Go 1.27.4, geth v1.17.11 and the independently pinned legacy fixture module
   unless dependency changes are specifically in scope.
 
 Finish with `make ci`, `make test-race`, and `git diff --check`. For concurrency or
@@ -60,6 +60,8 @@ After each completed performance test, consolidate the latest full benchmark
 suite into `docs/benchmarks/README.md` and replace `paired.json`, `allocations.txt`
 and `parity.json` with its raw results. Keep only that latest suite; remove
 superseded reports, raw results and diagnostic artifacts, and update all links.
-Preserve the latest baseline identity, environment, methodology, all samples
+Preserve the latest baseline identity, toolchain version, methodology, all samples
 (including slow samples), correctness evidence and reproduction instructions.
+Remove host identifiers, OS and hardware details, and local absolute paths from
+the report and raw results before adding them to the repository.
 Do not mix results from different runs or remove benchmark/test code.
