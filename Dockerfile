@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM golang:1.27.4 AS build
+FROM golang:1.27.5 AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y ca-certificates git
 COPY . ./
