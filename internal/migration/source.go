@@ -2,9 +2,14 @@ package migration
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"runtime"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
@@ -29,34 +34,235 @@ type source struct {
 	memory    *stateSnapshot
 	codes     *codeStore
 	codeCache string
-	kv        *readonlydb.Database
-	preimages *readonlydb.Snapshot
-	db        ethdb.Database
-	nodes     *triedb.Database
-	head      head
-	header    []byte
+	// Zero means the code loader shares the trie permit pool.
+	dedicatedCodeWorkers int
+	kv                   *readonlydb.Database
+	preimages            *readonlydb.Snapshot
+	db                   ethdb.Database
+	nodes                *triedb.Database
+	// extra holds further read-only handles on the same stopped database.
+	// goleveldb serializes part of every read on per-handle locks, so reads
+	// spread across handles scale where one handle does not.
+	extra []*sourceView
+	// dir is the pinned directory all handles were opened on.
+	dir    *sourceDir
+	head   head
+	header []byte
 }
 
-func openSource(path string, cache, handles int) (*source, error) {
-	kv, err := readonlydb.Open(path, cache, handles)
+// sourceDir is the directory one run reads. The operator's path is resolved
+// once. The open root keeps the directory's file identity from being reused,
+// so the table count, every reader and the output guard refer to this
+// directory, whatever the operator's path names later.
+type sourceDir struct {
+	path string // resolved and absolute
+	root *os.Root
+	info os.FileInfo
+}
+
+// resolveDir returns the absolute name of a directory without symlinks, the
+// directory the operating system opens for path. A relative path starts at the
+// working directory, which can itself be named through a symlink. Where ".."
+// is a directory entry, it is resolved after the symlinks before it, so the
+// path is not cleaned first: cleaning drops ".." by name.
+func resolveDir(path string) (string, error) {
+	if runtime.GOOS == "windows" {
+		// Windows drops ".." by name itself, before it follows any link.
+		absolute, err := filepath.Abs(path)
+		if err != nil {
+			return "", err
+		}
+		return filepath.EvalSymlinks(absolute)
+	}
+	if !filepath.IsAbs(path) {
+		wd, err := os.Getwd()
+		if err != nil {
+			return "", err
+		}
+		path = wd + string(filepath.Separator) + path
+	}
+	return filepath.EvalSymlinks(path)
+}
+
+func pinSourceDir(path string) (*sourceDir, error) {
+	resolved, err := resolveDir(path)
+	if err != nil {
+		return nil, fmt.Errorf("resolve source: %w", err)
+	}
+	root, err := os.OpenRoot(resolved)
+	if err != nil {
+		return nil, err
+	}
+	info, err := root.Stat(".")
+	if err != nil {
+		return nil, errors.Join(err, root.Close())
+	}
+	return &sourceDir{path: resolved, root: root, info: info}, nil
+}
+
+// unchanged reports whether the resolved path still names the pinned directory.
+func (d *sourceDir) unchanged() error {
+	now, err := os.Stat(d.path)
+	if err != nil || !os.SameFile(d.info, now) {
+		return errors.Join(errors.New("source directory was replaced while its readers were opening"), err)
+	}
+	return nil
+}
+
+// tables counts the sorted tables of the pinned directory itself.
+func (d *sourceDir) tables() (int, error) { return readonlydb.CountTables(d.root) }
+
+func (d *sourceDir) close() error { return d.root.Close() }
+
+// sourceOptions sizes every handle of one source: cacheMB and handles apply
+// per handle, not to their sum.
+type sourceOptions struct {
+	cacheMB, handles, readers int
+	disableBlockCache         bool
+}
+
+// sourceView is one handle with its own table cache and trie node reader.
+type sourceView struct {
+	kv        *readonlydb.Database
+	db        ethdb.Database
+	nodes     *triedb.Database
+	preimages *readonlydb.Snapshot
+}
+
+func openView(root *os.Root, o sourceOptions) (*sourceView, error) {
+	kv, err := readonlydb.OpenRoot(root, readonlydb.Options{CacheMB: o.cacheMB, Handles: o.handles, DisableBlockCache: o.disableBlockCache})
 	if err != nil {
 		return nil, err
 	}
 	db := rawdb.NewDatabase(kv)
-	h, raw, err := readHead(db)
-	if err != nil {
-		return nil, errors.Join(err, db.Close())
-	}
-	return &source{kv: kv, db: db, nodes: triedb.NewDatabase(db, triedb.HashDefaults), head: h, header: raw}, nil
+	return &sourceView{kv: kv, db: db, nodes: triedb.NewDatabase(db, triedb.HashDefaults)}, nil
 }
+
+func (v *sourceView) close() error {
+	if v.preimages != nil {
+		v.preimages.Release()
+		v.preimages = nil
+	}
+	return errors.Join(v.nodes.Close(), v.db.Close())
+}
+
+// openConfiguredSource pins the operator's source directory, sizes the handles
+// from the tables that directory holds and opens them on it.
+func openConfiguredSource(o Options, log *slog.Logger) (_ *source, err error) {
+	dir, err := pinSourceDir(o.Source)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, dir.close())
+		}
+	}()
+	resources, err := sourceResources(o, dir, log)
+	if err != nil {
+		return nil, err
+	}
+	s, err := openSourceViews(dir, resources, nil)
+	if err != nil {
+		return nil, err
+	}
+	s.codeCache = o.CodeCache
+	s.dedicatedCodeWorkers = o.dedicatedCodeWorkers()
+	return s, nil
+}
+
+// openSourceViews opens every handle on the pinned directory. The returned
+// source owns the directory; on failure it stays with the caller. Readers must
+// not end up on different databases: the path must still name the pinned
+// directory after every open, and every further handle must read the first
+// handle's canonical head. before runs ahead of every open with the number of
+// handles opened so far; tests use it to move the path.
+//
+// Later table opens use the same root even if the resolved path is replaced.
+func openSourceViews(dir *sourceDir, o sourceOptions, before func(opened int)) (*source, error) {
+	if o.readers < 1 {
+		return nil, errors.New("source requires at least one reader")
+	}
+	if before != nil {
+		before(0)
+	}
+	first, err := openView(dir.root, o)
+	if err != nil {
+		return nil, err
+	}
+	h, raw, err := readHead(first.db)
+	if err != nil {
+		return nil, errors.Join(err, first.close())
+	}
+	s := &source{kv: first.kv, db: first.db, nodes: first.nodes, head: h, header: raw}
+	if err := dir.unchanged(); err != nil {
+		return nil, errors.Join(err, s.close())
+	}
+	for range o.readers - 1 {
+		if before != nil {
+			before(len(s.extra) + 1)
+		}
+		v, err := openView(dir.root, o)
+		if err != nil {
+			return nil, errors.Join(err, s.close())
+		}
+		s.extra = append(s.extra, v)
+		if err := dir.unchanged(); err != nil {
+			return nil, errors.Join(err, s.close())
+		}
+		if h, raw, err := readHead(v.db); err != nil || h != s.head || !bytes.Equal(raw, s.header) {
+			return nil, errors.Join(errors.New("source readers disagree on the canonical head"), err, s.close())
+		}
+	}
+	s.dir = dir
+	return s, nil
+}
+
+// view selects the handle for one unit of work. Callers derive n from the
+// work's identity, so a range, account or code hash stays on one handle. The
+// first view reads the source's own fields, which tests replace to inject
+// faults.
+func (s *source) view(n uint64) sourceView {
+	if i := n % uint64(len(s.extra)+1); i != 0 {
+		return *s.extra[i-1]
+	}
+	return sourceView{kv: s.kv, db: s.db, nodes: s.nodes, preimages: s.preimages}
+}
+
+// viewSeed spreads hash-identified work across handles.
+func viewSeed(h common.Hash) uint64 { return binary.BigEndian.Uint64(h[24:]) }
+
+// pinPreimages gives every handle one read sequence for address lookups.
+func (s *source) pinPreimages() error {
+	var err error
+	if s.preimages, err = s.kv.Snapshot(); err != nil {
+		return err
+	}
+	for _, v := range s.extra {
+		if v.preimages, err = v.kv.Snapshot(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *source) close() error {
-	// Dump owns only a LevelDB sequence handle here. All walk workers have
-	// joined before close; migration never creates this handle.
+	// Dump owns only LevelDB sequence handles here. All walk workers have
+	// joined before close; migration never creates these handles.
 	if s.preimages != nil {
 		s.preimages.Release()
 		s.preimages = nil
 	}
-	return errors.Join(s.nodes.Close(), s.db.Close())
+	err := errors.Join(s.nodes.Close(), s.db.Close())
+	for _, v := range s.extra {
+		err = errors.Join(err, v.close())
+	}
+	s.extra = nil
+	if s.dir != nil {
+		err = errors.Join(err, s.dir.close())
+		s.dir = nil
+	}
+	return err
 }
 func optional(db ethdb.KeyValueReader, key []byte) ([]byte, error) {
 	v, err := db.Get(key)
@@ -129,34 +335,35 @@ func readHead(db ethdb.KeyValueReader) (head, []byte, error) {
 	}
 	return head{header.Number.Uint64(), common.Hash(hash), header.Root}, raw, nil
 }
-func (s *source) code(hash common.Hash) ([]byte, error) {
-	if hash == types.EmptyCodeHash {
-		return nil, nil
-	}
-	if s.codes != nil && s.codes.cache {
-		return s.codes.code(hash)
-	}
-	return s.readCode(hash)
-}
 
-func (s *source) readCode(hash common.Hash) (code []byte, retErr error) {
-	defer func() {
-		if retErr != nil {
-			retErr = fmt.Errorf("source code %s: %w", hash, retErr)
+// A shared permit covers the whole job. Dedicated code workers are already
+// bounded independently, so only their database access needs a permit.
+func (s *source) readCode(ctx context.Context, permits limiter, hash common.Hash) ([]byte, error) {
+	var code []byte
+	err := permits.run(ctx, func() (err error) {
+		code, err = required(s.view(viewSeed(hash)).db, hash[:])
+		if err != nil || s.dedicatedCodeWorkers != 0 {
+			return err
 		}
-	}()
-	var err error
-	code, err = required(s.db, hash[:])
+		return verifyCode(hash, code)
+	})
+	if err == nil && s.dedicatedCodeWorkers != 0 {
+		err = verifyCode(hash, code)
+	}
 	if err != nil {
-		return nil, err
-	}
-	if len(code) > statefile.MaxCodeSize {
-		return nil, errors.New("source code exceeds maximum size")
-	}
-	if crypto.Keccak256Hash(code) != hash {
-		return nil, errors.New("source code hash mismatch")
+		return nil, fmt.Errorf("source code %s: %w", hash, err)
 	}
 	return code, nil
+}
+
+func verifyCode(hash common.Hash, code []byte) error {
+	if len(code) > statefile.MaxCodeSize {
+		return errors.New("source code exceeds maximum size")
+	}
+	if crypto.Keccak256Hash(code) != hash {
+		return errors.New("source code hash mismatch")
+	}
+	return nil
 }
 func decodeAccount(b []byte) (*types.StateAccount, error) {
 	var a types.StateAccount
@@ -219,12 +426,14 @@ func (r *accountReader) get(hash common.Hash) (*types.StateAccount, error) {
 	}
 	return decodeAccount(b)
 }
-func (s *source) iterator(id *trie.ID, start []byte) (*trie.Iterator, error) {
-	t, err := trie.New(id, s.nodes)
+
+// iterator walks the leaves in [start, end). A nil bound is open.
+func (v sourceView) iterator(id *trie.ID, start, end []byte) (*trie.Iterator, error) {
+	t, err := trie.New(id, v.nodes)
 	if err != nil {
 		return nil, err
 	}
-	it, err := t.NodeIterator(start)
+	it, err := t.NodeIteratorWithRange(start, end)
 	if err != nil {
 		return nil, err
 	}

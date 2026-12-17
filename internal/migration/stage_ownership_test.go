@@ -67,17 +67,20 @@ func TestAccountStageOwnership(t *testing.T) {
 			var end common.Hash
 			var count uint64
 			must(t, s.processAccount(t.Context(), accountJob{hash: h, original: original, converted: cp, final: tc.alloc}, make(limiter, 2), x, walkPlan{mode: tc.mode, reuseSource: tc.reuse}, func(e accountEvent) error {
-				if e.done != nil {
-					done = e.done
-					return nil
-				}
-				switch e.record.Kind {
-				case statefile.AccountStart:
-					e.record.Account.Balance.SetInt64(-1)
-				case statefile.StorageEntry:
-					emitted[common.Hash(e.record.Storage.Key)] = e.record.Storage.Value
-				case statefile.AccountEnd:
-					end, count = e.record.StorageRoot, e.record.StorageCount
+				switch e := e.(type) {
+				case *accountDone:
+					done = e
+				case *storageBatch:
+					for i := range e.count {
+						emitted[common.Hash(e.slots[i].Key)] = e.slots[i].Value
+					}
+				case *accountRecord:
+					switch e.Kind {
+					case statefile.AccountStart:
+						e.Account.Balance.SetInt64(-1)
+					case statefile.AccountEnd:
+						end, count = e.StorageRoot, e.StorageCount
+					}
 				}
 				return nil
 			}))

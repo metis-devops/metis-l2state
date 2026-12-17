@@ -11,6 +11,8 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/holiman/uint256"
 	"github.com/metis-devops/metis-l2state/statefile"
+	"math/big"
+	"testing"
 )
 
 func (s *source) convertLegacy(ctx context.Context, x *indexes, in *inputs, workers int, l limiter) (map[common.Hash]*accountPatch, statefile.Conversion, error) {
@@ -97,4 +99,59 @@ func (s *source) convertLegacy(ctx context.Context, x *indexes, in *inputs, work
 	evidence.RemainingSupply = remaining.Dec()
 	evidence.SelfBalance = self.Dec()
 	return patches, evidence, nil
+}
+
+// Holder classification covers every holder across chunk and worker
+// boundaries, and stops on cancellation without holding a permit.
+func TestClassifyMemoryChunksAndCancellation(t *testing.T) {
+	const holders = 3*classifyChunk + 17
+	m := newStateSnapshot()
+	code := common.HexToHash("0xc0de")
+	x, in := newIndexes(), &inputs{retain: map[common.Address]struct{}{}}
+	jobs := make(map[common.Hash]*balanceJob, holders)
+	keys := make([]common.Hash, 0, holders)
+	for n := range holders {
+		key := treeKey(n)
+		address := common.BigToAddress(new(big.Int).SetInt64(int64(n + 1)))
+		jobs[key] = &balanceJob{address: address}
+		keys = append(keys, key)
+		switch n % 4 {
+		case 0: // holder without an account
+		case 1:
+			must(t, m.accounts.Append(key, &memoryAccount{}))
+		case 2:
+			must(t, m.accounts.Append(key, &memoryAccount{code: &code}))
+			x.members[address] = struct{}{}
+		case 3:
+			must(t, m.accounts.Append(key, &memoryAccount{code: &code}))
+			if n%8 == 7 {
+				in.retain[address] = struct{}{}
+			}
+		}
+	}
+	for _, workers := range []int{2, 3, 16} {
+		l := make(limiter, workers)
+		for _, j := range jobs {
+			j.contract, j.retain = false, false
+		}
+		must(t, m.classifyMemory(t.Context(), x, in, jobs, keys, workers, l))
+		for n, key := range keys {
+			j := jobs[key]
+			contract := n%4 >= 2
+			retain := n%4 == 2 || n%8 == 7
+			if j.contract != contract || j.retain != retain {
+				t.Fatalf("workers=%d holder %d: contract=%v retain=%v", workers, n, j.contract, j.retain)
+			}
+		}
+		if len(l) != 0 {
+			t.Fatal("classification leaked a permit")
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	l := make(limiter, 2)
+	if err := m.classifyMemory(ctx, x, in, jobs, keys, 2, l); !errors.Is(err, context.Canceled) || len(l) != 0 {
+		t.Fatalf("canceled classification: %v", err)
+	}
+	must(t, m.classifyMemory(t.Context(), x, in, jobs, nil, 2, l))
 }

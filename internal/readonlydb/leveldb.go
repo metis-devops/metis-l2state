@@ -3,6 +3,8 @@ package readonlydb
 import (
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/ethereum/go-ethereum/ethdb"
 	leveldb "github.com/syndtr/goleveldb/leveldb"
@@ -18,34 +20,90 @@ var ErrReadOnly = errors.New("legacy source database is strictly read-only")
 // goleveldb's true read-only mode. It never invokes RecoverFile, compaction or
 // any write path when opening a legacy l2geth database.
 type Database struct {
-	db       *leveldb.DB
-	borrowed bool
+	db        *leveldb.DB
+	store     *fileStorage
+	ownedRoot *os.Root
 }
 
 // Borrow exposes a strictly read-only view without taking ownership of db.
 // The caller must keep db open for the lifetime of the view.
-func Borrow(db *leveldb.DB) *Database { return &Database{db: db, borrowed: true} }
+func Borrow(db *leveldb.DB) *Database { return &Database{db: db} }
+
+// Options selects the resources of one read-only handle.
+type Options struct {
+	// CacheMB is the block cache budget. It is unused without a block cache.
+	CacheMB int
+	// Handles is the number of sorted tables this handle keeps open.
+	Handles int
+	// DisableBlockCache makes every open table pin its own index and filter
+	// blocks instead of sharing one LRU. Without the shared LRU, a table that
+	// leaves the open-table set must reload both blocks, so Handles should
+	// cover every table.
+	DisableBlockCache bool
+}
 
 // Open opens a legacy LevelDB in strict read-only mode without recovery.
 func Open(path string, cacheMB, handles int) (*Database, error) {
-	if cacheMB <= 0 {
+	return OpenWith(path, Options{CacheMB: cacheMB, Handles: handles})
+}
+
+// OpenWith opens a legacy LevelDB in strict read-only mode without recovery.
+// Read-only handles take a shared lock, so one stopped database can back
+// several independent handles.
+func OpenWith(path string, o Options) (*Database, error) {
+	root, err := os.OpenRoot(path)
+	if err != nil {
+		return nil, err
+	}
+	db, err := OpenRoot(root, o)
+	if err != nil {
+		return nil, errors.Join(err, root.Close())
+	}
+	db.ownedRoot = root
+	return db, nil
+}
+
+// OpenRoot borrows the pinned directory until the returned database is closed.
+// Each database acquires its own shared lock on the existing LOCK file.
+func OpenRoot(root *os.Root, o Options) (*Database, error) {
+	if o.CacheMB <= 0 && !o.DisableBlockCache {
 		return nil, errors.New("LevelDB cache must be positive")
 	}
-	if handles <= 0 {
+	if o.Handles <= 0 {
 		return nil, errors.New("LevelDB handles must be positive")
 	}
-	db, err := leveldb.OpenFile(path, &opt.Options{
+	store := &fileStorage{root: root}
+	db, err := leveldb.Open(store, &opt.Options{
 		ReadOnly:               true,
-		OpenFilesCacheCapacity: handles,
-		BlockCacheCapacity:     cacheMB * opt.MiB,
+		OpenFilesCacheCapacity: o.Handles,
+		BlockCacheCapacity:     o.CacheMB * opt.MiB,
+		DisableBlockCache:      o.DisableBlockCache,
 		Filter:                 filter.NewBloomFilter(10),
 		DisableSeeksCompaction: true,
 		Strict:                 opt.StrictAll,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("open legacy LevelDB read-only (automatic recovery disabled): %w", err)
+		return nil, fmt.Errorf("open legacy LevelDB read-only (automatic recovery disabled): %w", errors.Join(err, store.Close()))
 	}
-	return &Database{db: db}, nil
+	return &Database{db: db, store: store}, nil
+}
+
+// CountTables reports how many sorted-table files an open database directory
+// holds. It lists the open root, not a path, so the count is of the directory
+// the caller holds open, whatever a path names by now. Files a stale manifest
+// no longer references are counted too, which can only overestimate.
+func CountTables(dir *os.Root) (int, error) {
+	names, err := directoryNames(dir)
+	if err != nil {
+		return 0, err
+	}
+	tables := 0
+	for _, name := range names {
+		if strings.HasSuffix(name, ".ldb") || strings.HasSuffix(name, ".sst") {
+			tables++
+		}
+	}
+	return tables, nil
 }
 
 // Has reports whether key exists in the legacy database.
@@ -83,16 +141,38 @@ func (db *Database) NewBatchWithSize(int) ethdb.Batch {
 	return readOnlyBatch{}
 }
 
-// NewIterator returns a read-only iterator over the requested key range.
+// NewIterator returns a read-only iterator over the requested key range. A
+// sequential scan reads each block once, so it does not displace the blocks
+// that concurrent point reads keep in the shared cache.
 func (db *Database) NewIterator(prefix, start []byte) ethdb.Iterator {
 	rangeSpec := util.BytesPrefix(prefix)
-	rangeSpec.Start = append(rangeSpec.Start, start...)
-	return db.db.NewIterator(rangeSpec, nil)
+	// BytesPrefix aliases prefix. Build the start key in its own array, so
+	// concurrent iterators over one prefix never write into the caller's slice.
+	from := make([]byte, 0, len(prefix)+len(start))
+	rangeSpec.Start = append(append(from, prefix...), start...)
+	return db.db.NewIterator(rangeSpec, &opt.ReadOptions{DontFillCache: true})
 }
 
 // Stat returns the underlying LevelDB statistics.
 func (db *Database) Stat() (string, error) {
 	return db.db.GetProperty("leveldb.stats")
+}
+
+// Usage is the read activity of one handle since it was opened.
+type Usage struct {
+	// ReadBytes counts bytes read by LevelDB, including manifests and journals.
+	ReadBytes uint64
+	// OpenTables counts tables the handle currently keeps open.
+	OpenTables int
+}
+
+// Usage returns the handle's read statistics.
+func (db *Database) Usage() (Usage, error) {
+	var stats leveldb.DBStats
+	if err := db.db.Stats(&stats); err != nil {
+		return Usage{}, err
+	}
+	return Usage{ReadBytes: stats.IORead, OpenTables: stats.OpenedTablesCount}, nil
 }
 
 // SyncKeyValue is a no-op because the database is read-only.
@@ -107,10 +187,14 @@ func (db *Database) Compact([]byte, []byte) error {
 
 // Close releases the underlying read-only LevelDB handle.
 func (db *Database) Close() error {
-	if db.borrowed {
+	if db.store == nil {
 		return nil
 	}
-	return db.db.Close()
+	err := errors.Join(db.db.Close(), db.store.Close())
+	if db.ownedRoot != nil {
+		err = errors.Join(err, db.ownedRoot.Close())
+	}
+	return err
 }
 
 type readOnlyBatch struct{}

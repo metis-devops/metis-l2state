@@ -174,6 +174,51 @@ func TestRPCHeaderJSONValidation(t *testing.T) {
 	}
 }
 
+func TestRPCHeaderRechecksRepeatedResponses(t *testing.T) {
+	chain := fakeChain()
+	h := chain.headers[1]
+	raw, err := json.Marshal(h)
+	check(t, err)
+	// Keep the claimed hash and height, but change the header underneath it.
+	stale := bytes.Replace(raw, []byte(`"gasUsed":"0x0"`), []byte(`"gasUsed":"0x1"`), 1)
+	reorg := *h
+	reorg.Extra = []byte{1}
+	var calls atomic.Int32
+	r := rpcFixture(t, func(string, jsontext.Value) any {
+		switch calls.Add(1) {
+		case 1, 2, 3:
+			return jsontext.Value(raw)
+		case 4:
+			return jsontext.Value(stale)
+		case 5:
+			return &reorg
+		default:
+			return nil
+		}
+	})
+	for _, tag := range []string{"latest", "0x1"} {
+		got, err := r.header(t.Context(), tag)
+		check(t, err)
+		if got.Hash() != h.Hash() {
+			t.Fatal("changed header identity")
+		}
+	}
+	if _, err := r.header(t.Context(), "0x2"); err == nil || !strings.Contains(err.Error(), "height mismatch") {
+		t.Fatalf("reused header at wrong height: %v", err)
+	}
+	if _, err := r.header(t.Context(), "0x1"); err == nil || !strings.Contains(err.Error(), "block hash mismatch") {
+		t.Fatalf("accepted changed header with the old hash: %v", err)
+	}
+	got, err := r.header(t.Context(), "0x1")
+	check(t, err)
+	if got.Hash() != reorg.Hash() {
+		t.Fatal("missed a reorg at the same height")
+	}
+	if _, err := r.header(t.Context(), "0x1"); !errors.Is(err, errNoBlock) || calls.Load() != 6 {
+		t.Fatalf("missing block after a successful read: calls=%d err=%v", calls.Load(), err)
+	}
+}
+
 func TestAmbiguousRPCLogsPreserveCheckpoint(t *testing.T) {
 	for _, conflicting := range []string{`"removed":true`, `"Removed":true`, `"remov\u0065d":true`} {
 		t.Run(conflicting, func(t *testing.T) {
@@ -358,5 +403,21 @@ func TestPendingProgressFlushesDuringRetry(t *testing.T) {
 	check(t, err)
 	if d.Progress.BlockNumber != 0 {
 		t.Fatal("lost complete prefix")
+	}
+}
+
+// A height the RPC does not serve is reported as such, not as a malformed
+// header: only this error lets a batch fall back to a lower head.
+func TestRPCNullBlockIsNoBlock(t *testing.T) {
+	r := rpcFixture(t, func(string, jsontext.Value) any { return jsontext.Value("null") })
+	for _, tag := range []string{"0x10", "latest"} {
+		_, err := r.header(t.Context(), tag)
+		if !errors.Is(err, errNoBlock) || temporary(err) || rangeLimited(err) {
+			t.Fatalf("%s: %v", tag, err)
+		}
+	}
+	r = rpcFixture(t, func(string, jsontext.Value) any { return jsontext.Value(`{}`) })
+	if _, err := r.header(t.Context(), "0x10"); err == nil || errors.Is(err, errNoBlock) {
+		t.Fatalf("malformed header reported as a missing block: %v", err)
 	}
 }

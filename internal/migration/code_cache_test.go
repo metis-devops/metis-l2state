@@ -9,13 +9,13 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
-	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethdb"
 	"github.com/ethereum/go-ethereum/triedb"
@@ -60,8 +60,8 @@ func TestCodeCacheModesAndAppendOrder(t *testing.T) {
 	s, err := openSource(f.source, 16, 16)
 	must(t, err)
 	var original []common.Hash
-	must(t, s.eachAccount(t.Context(), make(limiter, 2), walkPlan{}, func(_ common.Hash, a *types.StateAccount) error {
-		original = append(original, common.BytesToHash(a.CodeHash))
+	must(t, s.eachAccount(t.Context(), make(limiter, 2), walkPlan{}, nil, func(leaf accountLeaf) error {
+		original = append(original, common.BytesToHash(leaf.account.CodeHash))
 		return nil
 	}))
 	must(t, s.close())
@@ -295,6 +295,43 @@ func TestCodeCacheReadCountsAndRereadErrors(t *testing.T) {
 				must(t, err)
 			}
 		})
+	}
+}
+
+type changedCodeDB struct {
+	ethdb.Database
+	hash common.Hash
+}
+
+func (db changedCodeDB) Get(key []byte) ([]byte, error) {
+	if bytes.Equal(key, db.hash[:]) {
+		return []byte{0x60, 0x43, 0x00}, nil
+	}
+	return db.Database.Get(key)
+}
+
+func TestUncachedRereadRejectsChangedCode(t *testing.T) {
+	f, accounts := newDumpFixture(t, 0)
+	s, err := openSource(f.source, 16, 16)
+	must(t, err)
+	defer func() { must(t, s.close()) }()
+	s.codeCache = CodeCacheNone
+	meta := statefile.Metadata{ToolVersion: "test", Genesis: f.genesis.Hash()}
+	w, err := statefile.NewWriter(t.Context(), io.Discard, s.header, meta, "none")
+	must(t, err)
+	defer w.Abort()
+	walk, err := s.writeDump(t.Context(), 4, make(limiter, 4), w.WriteRecord)
+	must(t, err)
+
+	// Substitute equal-length bytes only for the final read, after validation.
+	h := common.BytesToHash(accounts[ordinary].CodeHash)
+	s.db = changedCodeDB{Database: s.db, hash: h}
+	err = s.writeCodes(t.Context(), nil, &walk, w)
+	if err == nil || !strings.Contains(err.Error(), "invalid code hash or length") || !strings.Contains(err.Error(), h.Hex()) {
+		t.Fatalf("expected rejected reread of %s, got %v", h, err)
+	}
+	if closeErr := w.Close(statefile.Summary{}); closeErr == nil || !errors.Is(err, closeErr) {
+		t.Fatalf("writer did not retain the validation failure: %v", closeErr)
 	}
 }
 

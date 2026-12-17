@@ -28,6 +28,13 @@ import (
 // and no event file. Negative slots selects a completely empty state trie.
 func newDumpFixture(t *testing.T, slots int) (fixture, map[common.Address]*types.StateAccount) {
 	t.Helper()
+	return newWideDumpFixture(t, slots, 0)
+}
+
+// newWideDumpFixture adds extra accounts without code or storage, enough to
+// take the account trie past the single-reader probe into range readers.
+func newWideDumpFixture(t *testing.T, slots, extra int) (fixture, map[common.Address]*types.StateAccount) {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "source")
 	db, err := leveldb.OpenFile(path, nil)
 	must(t, err)
@@ -50,6 +57,10 @@ func newDumpFixture(t *testing.T, slots int) (fixture, map[common.Address]*types
 		accounts[ordinary] = &types.StateAccount{Balance: uint256.NewInt(42), Nonce: 7, Root: st.Hash(), CodeHash: ch.Bytes()}
 		accounts[automatic] = &types.StateAccount{Balance: new(uint256.Int), Nonce: 1, Root: types.EmptyRootHash, CodeHash: ch.Bytes()}
 		accounts[manual] = emptyAccount()
+	}
+	for n := range extra {
+		a := common.BytesToAddress(crypto.Keccak256(fmt.Appendf(nil, "plain-%d", n)))
+		accounts[a] = &types.StateAccount{Balance: uint256.NewInt(uint64(n + 1)), Nonce: uint64(n), Root: types.EmptyRootHash, CodeHash: types.EmptyCodeHash.Bytes()}
 	}
 	byHash := make(map[common.Hash]*types.StateAccount)
 	for a, account := range accounts {
@@ -372,6 +383,7 @@ func TestDumpInvalidOptions(t *testing.T) {
 		"workers-high": {Source: "unused", Output: "unused", Workers: 17},
 		"cache":        {Source: "unused", Output: "unused", CacheMB: -1},
 		"handles":      {Source: "unused", Output: "unused", Handles: -1},
+		"readers":      {Source: "unused", Output: "unused", Readers: 17},
 		"compression":  {Source: "unused", Output: "unused", Compression: "gzip"},
 	} {
 		t.Run(name, func(t *testing.T) {

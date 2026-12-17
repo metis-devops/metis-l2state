@@ -1,6 +1,7 @@
 package ovmevents
 
 import (
+	"bufio"
 	"errors"
 	"io"
 	"os"
@@ -8,6 +9,9 @@ import (
 
 	"github.com/gofrs/flock"
 )
+
+// checkpointBuffer batches per-record writes for long histories.
+const checkpointBuffer = 64 << 10
 
 type checkpointFile interface {
 	io.Writer
@@ -63,7 +67,16 @@ func (p persistence) save(path string, d *Document) (retErr error) {
 			retErr = errors.Join(retErr, p.remove(f.Name()))
 		}
 	}()
-	if err := encodeValidated(f, d); err != nil {
+	// Up to 32 address pairs and the fixed fields fit in a single 4 KiB write.
+	size := checkpointBuffer
+	if len(d.Allowances)+len(d.Members) <= 32 {
+		size = 4 << 10
+	}
+	w := bufio.NewWriterSize(f, size)
+	if err := encodeValidated(w, d); err != nil {
+		return err
+	}
+	if err := w.Flush(); err != nil {
 		return err
 	}
 	err = errors.Join(f.Sync(), f.Close())

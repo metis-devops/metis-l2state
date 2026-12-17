@@ -13,6 +13,34 @@ import (
 	"github.com/metis-devops/metis-l2state/statefile"
 )
 
+// openSource opens a single-handle source the way both commands did before
+// handle counts became configurable.
+func openSource(path string, cache, handles int) (*source, error) {
+	return openSourceWith(path, sourceOptions{cacheMB: cache, handles: handles, readers: 1})
+}
+
+// openSourceWith pins path and opens the requested handles on it.
+func openSourceWith(path string, o sourceOptions) (*source, error) {
+	dir, err := pinSourceDir(path)
+	if err != nil {
+		return nil, err
+	}
+	s, err := openSourceViews(dir, o, nil)
+	if err != nil {
+		return nil, errors.Join(err, dir.close())
+	}
+	return s, nil
+}
+
+// pinnedDir pins a directory that no source takes over, for the test's life.
+func pinnedDir(t testing.TB, path string) *sourceDir {
+	t.Helper()
+	dir, err := pinSourceDir(path)
+	must(t, err)
+	t.Cleanup(func() { must(t, dir.close()) })
+	return dir
+}
+
 // Historical streaming validation/recomputation entrypoints are test oracles.
 func (s *source) prepare(ctx context.Context, workers int, l limiter, events *ovmevents.Validated) (*indexes, error) {
 	ctx, cancel := context.WithCancel(ctx)

@@ -100,11 +100,16 @@ type codeLoader struct {
 
 func newCodeLoader(ctx context.Context, s *source, store *codeStore, l limiter, failure *runFailure, jobs *sync.WaitGroup) *codeLoader {
 	c := &codeLoader{store: store, pending: make(map[common.Hash]*codeLoad), queue: make(chan codeTask, 2*cap(l))}
-	// Persistent workers amortize scheduling for short bytecodes. They share the
-	// same global permits as trie/storage work, never holding one on queue waits.
-	// At most half are code readers, leaving capacity for storage even when
-	// every code read is stalled.
-	for range max(1, cap(l)/2) {
+	workers := s.dedicatedCodeWorkers
+	if workers == 0 {
+		// Leave at least half of the shared permits available to the trie.
+		workers = max(1, cap(l)/2)
+	} else {
+		// Keep the same two concurrent lookups as the four-permit shared
+		// pool. Hashing a large result can overlap the next lookup.
+		l = make(limiter, 2)
+	}
+	for range workers {
 		jobs.Go(func() {
 			for task := range c.queue {
 				c.read(ctx, s, task, l, failure)
@@ -140,8 +145,7 @@ func (c *codeLoader) submit(ctx context.Context, h common.Hash) (*codeLoad, erro
 }
 
 func (c *codeLoader) read(ctx context.Context, s *source, task codeTask, l limiter, failure *runFailure) {
-	var code []byte
-	err := l.run(ctx, func() (err error) { code, err = s.readCode(task.hash); return err })
+	code, err := s.readCode(ctx, l, task.hash)
 	failure.record(err)
 	c.complete(task, code, err)
 }

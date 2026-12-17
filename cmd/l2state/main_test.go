@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json/jsontext"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -48,13 +49,34 @@ func TestDumpArguments(t *testing.T) {
 	if err := run(t.Context(), []string{"dump", "--help"}, &out, &stderr); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"source-chaindata", "out", "workers", "cache-mb", "handles", "compression", "quiet"} {
+	for _, name := range []string{"source-chaindata", "out", "workers", "cache-mb", "handles", "readers", "block-cache", "compression", "quiet"} {
 		if !strings.Contains(stderr.String(), "-"+name) {
 			t.Fatalf("missing dump flag %s", name)
 		}
 	}
+	for args, want := range map[string]string{
+		"--readers=17":             "readers must be between 1 and 16",
+		"--readers=x":              "invalid value",
+		"--block-cache=maybe":      "invalid boolean value",
+		"--handles=-1":             "handles must not be negative",
+		"--readers=2 --cache-mb=1": "cannot be divided between 2 readers",
+	} {
+		out.Reset()
+		err := run(t.Context(), append([]string{"dump", "--source-chaindata", t.TempDir(), "--out", filepath.Join(t.TempDir(), "out")}, strings.Fields(args)...), &out, &stderr)
+		if err == nil || !strings.Contains(err.Error(), want) || out.Len() != 0 {
+			t.Fatalf("source read settings %q: %v", args, err)
+		}
+	}
 	if strings.Contains(stderr.String(), "ovm-") {
 		t.Fatal("dump advertises OVM flags")
+	}
+	// The flag advertises 1..16: an explicit zero is not the default.
+	for _, command := range []string{"dump", "migrate"} {
+		out.Reset()
+		err := run(t.Context(), []string{command, "--readers=0"}, &out, &stderr)
+		if err == nil || !strings.Contains(err.Error(), "readers must be between 1 and 16") || out.Len() != 0 {
+			t.Fatalf("%s accepted zero readers: %v", command, err)
+		}
 	}
 }
 

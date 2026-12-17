@@ -23,10 +23,19 @@ import (
 // This harness is also compiled unchanged against the pre-change production code.
 // HTTP requests are local, without injected delay; this is not a public RPC benchmark.
 func BenchmarkSyncBoundary(b *testing.B) {
+	benchmarkSync(b, 2000)
+}
+
+// More batches per save exercise repeated checkpoint and endpoint checks.
+func BenchmarkSyncCatchUp(b *testing.B) {
+	benchmarkSync(b, 20000)
+}
+
+func benchmarkSync(b *testing.B, blocks int) {
 	for _, density := range []string{"empty", "sparse", "dense"} {
 		b.Run(density, func(b *testing.B) {
-			const blocks = 2000
-			chain := &fakeBackend{id: "1088", head: blocks - 1}
+			target := uint64(blocks - 1)
+			chain := &fakeBackend{id: "1088", head: target}
 			expected := New("1088", common.Hash{})
 			for i := range blocks {
 				h := &types.Header{Number: big.NewInt(int64(i)), Difficulty: big.NewInt(1), Root: common.HexToHash("0x01"), Time: uint64(i)}
@@ -42,7 +51,7 @@ func BenchmarkSyncBoundary(b *testing.B) {
 				}
 			}
 			expected.Genesis = chain.headers[0].Hash()
-			expected.Progress = Position{blocks - 1, chain.headers[blocks-1].Hash()}
+			expected.Progress = Position{target, chain.headers[target].Hash()}
 			var headerCalls, logCalls atomic.Int64
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				var req struct {
@@ -112,19 +121,26 @@ func BenchmarkSyncBoundary(b *testing.B) {
 			defer client.Close()
 			backend := &rpcBackend{client: client, timeout: time.Second * 30}
 			directory := b.TempDir()
-			target := uint64(blocks - 1)
 			outputs := make([]string, b.N)
 			for i := range outputs {
 				outputs[i] = filepath.Join(directory, fmt.Sprintf("%d.json", i))
 			}
+			var saveTime time.Duration
+			save := func(path string, d *Document) error {
+				start := time.Now()
+				err := Save(path, d)
+				saveTime += time.Since(start)
+				return err
+			}
 			b.ResetTimer()
 			for _, output := range outputs {
-				_, err := synchronize(b.Context(), Options{Output: output, ToBlock: &target, BatchSize: 1000, PollInterval: time.Millisecond, FlushInterval: time.Hour}, backend, Save)
+				_, err := synchronize(b.Context(), Options{Output: output, ToBlock: &target, BatchSize: 1000, PollInterval: time.Millisecond, FlushInterval: time.Hour}, backend, save)
 				if err != nil {
 					b.Fatal(err)
 				}
 			}
 			b.StopTimer()
+			b.ReportMetric(float64(saveTime.Nanoseconds())/float64(b.N), "save-ns/op")
 			b.ReportMetric(float64(headerCalls.Load())/float64(b.N), "headers/op")
 			b.ReportMetric(float64(logCalls.Load())/float64(b.N), "logs/op")
 			var want bytes.Buffer

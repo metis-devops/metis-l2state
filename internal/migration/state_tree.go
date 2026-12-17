@@ -15,6 +15,11 @@ import (
 const (
 	stateLeafSize = 128
 	stateFanout   = 32
+	// stateAppendFull is the size from which sorted capture allocates a new
+	// leaf at full capacity. A smaller tree grows its last leaf by doubling,
+	// which keeps tiny storage tiny; in a larger tree one leaf of slack is
+	// under two percent, and regrowing every leaf seven times is not.
+	stateAppendFull = 64 * stateLeafSize
 )
 
 type stateItem[V any] struct {
@@ -72,7 +77,10 @@ func (n *stateNode[V]) itemIndex(key common.Hash) int {
 	return lo
 }
 func newStateLeaf[V any](key common.Hash, value V) *stateNode[V] {
-	items := make([]stateItem[V], 1)
+	return newStateLeafSized(key, value, 1)
+}
+func newStateLeafSized[V any](key common.Hash, value V, capacity int) *stateNode[V] {
+	items := make([]stateItem[V], 1, capacity)
 	items[0] = stateItem[V]{key, value}
 	return &stateNode[V]{max: key, items: items}
 }
@@ -103,21 +111,27 @@ func (t *stateTree[V]) Append(key common.Hash, value V) error {
 	if bytes.Compare(t.root.max[:], key[:]) >= 0 {
 		return errors.New("unordered state tree append")
 	}
-	t.grow(t.root.append(key, value))
+	capacity := 1
+	if t.count >= stateAppendFull {
+		capacity = stateLeafSize
+	}
+	t.grow(t.root.append(key, value, capacity))
 	t.count++
 	return nil
 }
-func (n *stateNode[V]) append(key common.Hash, value V) *stateNode[V] {
+
+// append adds the largest key so far. capacity sizes a leaf it has to create.
+func (n *stateNode[V]) append(key common.Hash, value V, capacity int) *stateNode[V] {
 	if len(n.children) == 0 {
 		if len(n.items) == stateLeafSize {
-			return newStateLeaf(key, value)
+			return newStateLeafSized(key, value, capacity)
 		}
 		n.reserveItem()
 		n.items = append(n.items, stateItem[V]{key, value})
 		n.max = key
 		return nil
 	}
-	right := n.children[len(n.children)-1].append(key, value)
+	right := n.children[len(n.children)-1].append(key, value, capacity)
 	n.refresh()
 	if right == nil {
 		return nil

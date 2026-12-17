@@ -20,13 +20,21 @@ import (
 )
 
 func TestCLI(t *testing.T) {
-	for _, args := range [][]string{{"help"}, {"version"}, {"--help"}} {
+	for _, args := range [][]string{{"help"}, {"version"}, {"--help"}, {"-h"}} {
 		var out, stderr bytes.Buffer
 		if err := run(t.Context(), args, &out, &stderr); err != nil {
 			t.Fatal(err)
 		}
 		if args[0] == "version" && !jsontext.Value(out.Bytes()).IsValid() {
 			t.Fatal("invalid result")
+		}
+		// The flag forms list every option; there is no subcommand to ask.
+		if strings.HasPrefix(args[0], "-") {
+			for _, name := range []string{"rpc-url", "out", "batch-size", "poll-interval", "flush-interval", "rpc-timeout", "to-block", "quiet"} {
+				if !strings.Contains(stderr.String(), "-"+name) {
+					t.Fatalf("%s does not list flag %s", args[0], name)
+				}
+			}
 		}
 	}
 	for _, args := range [][]string{{"bad"}, {"version", "bad"}, {"--rpc-url", "x"}, {"--to-block", "-1"}, {"--rpc-url", "x", "--out", "x", "--batch-size", "0"}, {"--rpc-url", "x", "--out", "x", "--poll-interval", "0s"}} {
