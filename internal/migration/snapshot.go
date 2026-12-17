@@ -12,7 +12,6 @@ import (
 	"github.com/holiman/uint256"
 	"github.com/metis-devops/metis-l2state/internal/ovmevents"
 	"github.com/metis-devops/metis-l2state/internal/storageword"
-	"github.com/metis-devops/metis-l2state/statefile"
 )
 
 // Blocks never grow or move. Only their small directory can be reallocated.
@@ -95,32 +94,38 @@ type stateSnapshot struct {
 func newStateSnapshot() *stateSnapshot {
 	return &stateSnapshot{codeStore: newCodeStore(true)}
 }
-func (m *stateSnapshot) capture(e accountEvent) error {
-	if e.record != nil {
-		if e.record.Kind != statefile.StorageEntry {
-			return errors.New("invalid snapshot record")
+func (m *stateSnapshot) captureStorage(b *storageBatch) error {
+	for i := range b.count {
+		if err := m.pending.Append(common.Hash(b.slots[i].Key), b.slots[i].Value); err != nil {
+			return err
 		}
-		return m.pending.Append(common.Hash(e.record.Storage.Key), e.record.Storage.Value)
 	}
-	original := e.done.job.original
+	return nil
+}
+
+func (m *stateSnapshot) captureAccount(d *accountDone) error {
+	original := d.job.original
 	a := &memoryAccount{nonce: original.Nonce, storage: m.pending}
 	if original.Root != types.EmptyRootHash {
 		root := original.Root
 		a.root = &root
 	}
-	m.codeMu.Lock()
-	id, ok := m.codeIDs[common.BytesToHash(original.CodeHash)]
-	if ok {
-		c := m.codes.ptr(id - 1)
-		ok = c.length != 0
-		a.code = &c.hash
-	}
-	m.codeMu.Unlock()
-	if !ok && !bytes.Equal(original.CodeHash, types.EmptyCodeHash[:]) {
-		return errors.New("snapshot missing validated code")
+	// Empty code has no directory entry and needs no lookup.
+	if !bytes.Equal(original.CodeHash, types.EmptyCodeHash[:]) {
+		m.codeMu.Lock()
+		id, ok := m.codeIDs[common.BytesToHash(original.CodeHash)]
+		if ok {
+			c := m.codes.ptr(id - 1)
+			ok = c.length != 0
+			a.code = &c.hash
+		}
+		m.codeMu.Unlock()
+		if !ok {
+			return errors.New("snapshot missing validated code")
+		}
 	}
 	m.pending = stateTree[common.Hash]{}
-	return m.accounts.Append(e.done.job.hash, a)
+	return m.accounts.Append(d.job.hash, a)
 }
 func (m *stateSnapshot) find(h common.Hash) (*memoryAccount, bool) {
 	return m.accounts.Get(h)

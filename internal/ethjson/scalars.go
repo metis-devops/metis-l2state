@@ -1,26 +1,25 @@
 package ethjson
 
 import (
-	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/common/hexutil"
 )
 
-// Reuse geth's RPC quantity and byte encodings on the current decoder. These
-// callbacks are stateless; field validation stays local to each object decode.
+// Give geth the original token, including any escapes. Re-entering the JSON
+// decoder for a scalar would also run the enclosing field checks a second time.
 var hexUnmarshalers = json.JoinUnmarshalers(
-	json.UnmarshalFromFunc(func(d *jsontext.Decoder, value *big.Int) error {
-		return json.UnmarshalDecode(d, (*hexutil.Big)(value))
+	json.UnmarshalFunc(func(raw []byte, value *big.Int) error {
+		return (*hexutil.Big)(value).UnmarshalJSON(raw)
 	}),
-	json.UnmarshalFromFunc(func(d *jsontext.Decoder, value *uint64) error {
-		return json.UnmarshalDecode(d, (*hexutil.Uint64)(value))
+	json.UnmarshalFunc(func(raw []byte, value *uint64) error {
+		return (*hexutil.Uint64)(value).UnmarshalJSON(raw)
 	}),
-	json.UnmarshalFromFunc(func(d *jsontext.Decoder, value *uint) error {
-		return json.UnmarshalDecode(d, (*hexutil.Uint)(value))
+	json.UnmarshalFunc(func(raw []byte, value *uint) error {
+		return (*hexutil.Uint)(value).UnmarshalJSON(raw)
 	}),
-	json.UnmarshalFromFunc(func(d *jsontext.Decoder, value *[]byte) error {
-		return json.UnmarshalDecode(d, (*hexutil.Bytes)(value))
+	json.UnmarshalFunc(func(raw []byte, value *[]byte) error {
+		return (*hexutil.Bytes)(value).UnmarshalJSON(raw)
 	}),
 )

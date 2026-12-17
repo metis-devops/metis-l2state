@@ -25,23 +25,28 @@ var headerDecimalUnmarshaler = json.UnmarshalFromFunc(func(d *jsontext.Decoder, 
 	return errors.ErrUnsupported
 })
 
+var headerFieldNames = objectFields{
+	"parentHash": true, "sha3Uncles": true, "stateRoot": true, "transactionsRoot": true,
+	"receiptsRoot": true, "logsBloom": true, "difficulty": true, "number": true,
+	"gasLimit": true, "gasUsed": true, "timestamp": true, "extraData": true, "hash": true,
+	"miner": false, "mixHash": false, "nonce": false, "baseFeePerGas": false,
+	"withdrawalsRoot": false, "blobGasUsed": false, "excessBlobGas": false,
+	"parentBeaconBlockRoot": false, "requestsHash": false, "blockAccessListHash": false, "slotNumber": false,
+}
+
+var (
+	decodeRPCHeader     = objectDecoder(headerFieldNames, nil)
+	decodeFixtureHeader = objectDecoder(headerFieldNames, headerDecimalUnmarshaler)
+)
+
 // DecodeHeader reads one header, checking required fields, quantity ranges and
 // the declared hash. decimalQuantities also accepts the legacy fixture's numeric
 // number, difficulty, gasLimit, gasUsed and timestamp fields.
 func DecodeHeader(r io.Reader, decimalQuantities bool) (*types.Header, error) {
-	fields := objectFields{
-		"parentHash": true, "sha3Uncles": true, "stateRoot": true, "transactionsRoot": true,
-		"receiptsRoot": true, "logsBloom": true, "difficulty": true, "number": true,
-		"gasLimit": true, "gasUsed": true, "timestamp": true, "extraData": true, "hash": true,
-		"miner": false, "mixHash": false, "nonce": false, "baseFeePerGas": false,
-		"withdrawalsRoot": false, "blobGasUsed": false, "excessBlobGas": false,
-		"parentBeaconBlockRoot": false, "requestsHash": false, "blockAccessListHash": false, "slotNumber": false,
-	}
-	var decimal *json.Unmarshalers
+	decode := decodeRPCHeader
 	if decimalQuantities {
-		decimal = headerDecimalUnmarshaler
+		decode = decodeFixtureHeader
 	}
-	unmarshalers := json.JoinUnmarshalers(fields.unmarshalers(), decimal, hexUnmarshalers)
 	var decoded struct {
 		Header headerFields `json:",embed"`
 		// Match geth's optional-field null handling for these value fields.
@@ -51,10 +56,7 @@ func DecodeHeader(r io.Reader, decimalQuantities bool) (*types.Header, error) {
 		Hash  common.Hash               `json:"hash"`
 		Extra map[string]discardedField `json:",embed"`
 	}
-	if err := json.UnmarshalRead(r, &decoded, json.WithUnmarshalers(unmarshalers)); err != nil {
-		return nil, err
-	}
-	if err := fields.check(); err != nil {
+	if err := decode(r, &decoded); err != nil {
 		return nil, err
 	}
 	h := types.Header(decoded.Header)

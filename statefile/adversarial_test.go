@@ -22,7 +22,7 @@ func uncheckedFile(t *testing.T, h FileHeader, records []Record, summary Summary
 	}
 	defer w.Abort()
 	for _, r := range records {
-		p, err := encodeRecord(r, new([maxFixedPayload]byte))
+		p, err := encodeRecord(&r, new([maxFixedPayload]byte))
 		if err != nil {
 			t.Fatal(err)
 		}

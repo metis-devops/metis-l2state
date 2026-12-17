@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import itertools
-import math
 import os
 from pathlib import Path
 import platform
@@ -19,6 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run(command, cwd=ROOT, env=None):
     subprocess.run(command, cwd=cwd, env=env, check=True)
+
+
+def benchmark_output(raw):
+    """Keep the Go samples and logs without platform headers or CPU-count suffixes."""
+    raw = re.sub(r"^(?:goos|goarch|cpu):.*\n", "", raw, flags=re.M)
+    return re.sub(r"^((?:--- BENCH: )?Benchmark\S+?)-\d+(?=\s|$)", r"\1", raw, flags=re.M)
 
 
 def measure(command, directory):
@@ -87,11 +92,31 @@ def validate_allocation_sample(raw, benchmark):
         raise RuntimeError("expected exactly one successful allocation sample: " + raw)
 
 
+def sample_order(programs, pair):
+    control = next((name for name in ("uncapped", "baseline-alternate") if name in programs), None)
+    primary = [name for name in programs if name != control]
+    orders = list(itertools.permutations(primary))
+    order = orders[pair % len(orders)]
+    if control is None:
+        return order
+    # Preserve the six permutations of the original triple. The control
+    # precedes each other program three times and follows it three times.
+    # Its position counts (2, 1, 1, 2) match the baseline's.
+    positions = (0, 3, 2, 0, 1, 3)
+    index = positions[pair % len(positions)]
+    return (*order[:index], control, *order[index:])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     baselines = parser.add_mutually_exclusive_group()
     baselines.add_argument("--baseline-root", type=Path, help="legacy database-output checkout")
     baselines.add_argument("--baseline-binary", type=Path, help="saved statefile-output l2state binary")
+    control = parser.add_mutually_exclusive_group()
+    control.add_argument("--uncapped-binary", type=Path,
+                         help="additional single-reader CLI control using baseline flags and verifier")
+    control.add_argument("--both-baseline-caches", action="store_true",
+                         help="also run the baseline CLI with its non-default bytecode cache")
     parser.add_argument("--baseline-events", action="store_true", help="baseline also requires --ovm-events")
     parser.add_argument("--baseline-test-binary", type=Path, help="saved migration go test -c binary; pairs allocation measurements")
     parser.add_argument("--baseline-verifier", type=Path, help="saved verifier matching the baseline encoding")
@@ -111,6 +136,8 @@ def main():
                         help="exercise overlay collection with an unchanged existing account")
     parser.add_argument("--pairs", type=int, default=6)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--current-arg", action="append", default=[],
+                        help="extra CLI argument for current binaries only, e.g. --current-arg=--readers=4; repeatable")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if not 10 <= args.code_bytes <= 1 << 20:
@@ -127,6 +154,13 @@ def main():
         parser.error("--baseline-verifier requires --baseline-binary")
     if args.compare == "summary" and not (args.baseline_binary and args.baseline_verifier):
         parser.error("--compare summary requires --baseline-binary and --baseline-verifier")
+    if args.uncapped_binary or args.both_baseline_caches:
+        if not (args.baseline_binary and args.baseline_verifier and args.compare == "bytes" and args.code_cache == "both"):
+            parser.error("additional controls require --baseline-binary, --baseline-verifier, --compare bytes and --code-cache both")
+        if args.command == "migrate" and not args.baseline_events:
+            parser.error("migration with additional controls requires --baseline-events")
+        if args.uncapped_binary and args.current_arg:
+            parser.error("--uncapped-binary requires matching reader settings without --current-arg")
     if args.command == "dump" and (args.noop_alloc or args.storage_alloc or args.baseline_root):
         parser.error("dump cannot use alloc or a legacy migration baseline")
     args.out = args.out.resolve()
@@ -159,19 +193,30 @@ def main():
             programs["baseline"] = baseline
         if args.baseline_binary:
             programs["baseline"] = args.baseline_binary.resolve()
+        if args.uncapped_binary:
+            programs["uncapped"] = args.uncapped_binary.resolve()
+        if args.both_baseline_caches:
+            programs["baseline-alternate"] = programs["baseline"]
+            cache_modes = {"current-memory": "memory", "current-none": "none",
+                           "baseline": "memory" if args.command == "migrate" else "none",
+                           "baseline-alternate": "none" if args.command == "migrate" else "memory"}
         observations = []
         for pair in range(args.pairs):
-            order = list(itertools.permutations(programs))[pair % math.factorial(len(programs))]
-            for name in order:
+            for name in sample_order(programs, pair):
+                is_current = name.startswith("current")
                 directory = args.out / f"{pair:02d}-{name}"
                 target = directory / "artifact"
                 command = [str(programs[name]), args.command, "--source-chaindata", str(fixture / "source"), "--out", str(target),
                            "--workers", str(args.workers), "--cache-mb", "64", "--handles", "64", "--quiet"]
                 if name.startswith("current-"):
                     command += ["--code-cache", name.removeprefix("current-")]
+                elif name == "baseline-alternate":
+                    command += ["--code-cache", cache_modes[name]]
+                if is_current:
+                    command += args.current_arg
                 if args.command == "migrate":
                     command += ["--wrapped-ether-code", str(ROOT / "internal/migration/testdata/wrapped.hex")]
-                if args.command == "migrate" and (name != "baseline" or args.baseline_events):
+                if args.command == "migrate" and (is_current or args.baseline_events):
                     command += ["--ovm-events", str(fixture / "events.json")]
                 if args.noop_alloc or args.storage_alloc:
                     command += ["--ovm-genesis-alloc", str(alloc)]
@@ -185,6 +230,8 @@ def main():
                 report = json.loads(report_path.read_text())
                 measured["final_root"] = report["target_state"]["state_root"] if legacy else report["summary"]["FinalStateRoot"]
                 if not legacy:
+                    if args.both_baseline_caches:
+                        measured["code_cache"] = cache_modes[name]
                     measured["summary"] = report["summary"]
                     if args.codes and not args.storage_alloc and report["summary"]["Counts"]["Codes"] != args.codes + (1 if args.command == "dump" else 2):
                         raise RuntimeError("distinct-code fixture did not preserve every contract code")
@@ -194,13 +241,12 @@ def main():
                             raise RuntimeError("storage fixture inventory differs from requested workload")
                     with target.open("rb") as artifact:
                         measured["artifact_sha256"] = hashlib.file_digest(artifact, "sha256").hexdigest()
-                measured.update(pair=pair, implementation=name, encoding="baseline" if name == "baseline" else "current")
+                measured.update(pair=pair, implementation=name, encoding="current" if is_current else "baseline")
                 observations.append(measured)
                 print(json.dumps(measured), flush=True)
         check_observations(observations, args.compare)
-        verifiers = {name: verifier for name in programs}
-        if args.baseline_verifier:
-            verifiers["baseline"] = args.baseline_verifier.resolve()
+        verifiers = {name: (args.baseline_verifier.resolve() if args.baseline_verifier
+                            and not name.startswith("current") else verifier) for name in programs}
         # Validate every artifact only after all timed CLI runs, so readback does
         # not enter migration timing or warm caches between paired invocations.
         for item in observations:
@@ -216,7 +262,8 @@ def main():
             raise RuntimeError("source database changed")
         result = dict(command=args.command, source_before=source_before, source_after=source_after, accounts=args.accounts, distinct_codes=args.codes, code_bytes=args.code_bytes, noop_alloc=args.noop_alloc, storage_contracts=args.storage_contracts, storage_slots=args.storage_slots, storage_alloc=args.storage_alloc,
                       alloc_sha256=hashlib.sha256(alloc.read_bytes()).hexdigest() if args.noop_alloc or args.storage_alloc else None,
-                      workers=args.workers, compression=args.compression, platform=platform.platform(), observations=observations,
+                      workers=args.workers, compression=args.compression, current_args=args.current_arg,
+                      observations=observations,
                       binary_sha256={name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in programs.items()},
                       comparison=args.compare, code_cache=args.code_cache,
                       event_json_sha256=hashlib.sha256((fixture / "events.json").read_bytes()).hexdigest(),
@@ -233,15 +280,14 @@ def main():
         # Build once, then execute each sample in its own alternating process.
         current_test = work / "current.test"
         run(["go", "test", "-c", "-o", str(current_test), "./internal/migration"])
-        test_programs = {name: current_test for name in programs if name != "baseline"}
+        test_programs = {name: current_test for name in programs if name.startswith("current")}
         if args.baseline_test_binary:
             test_programs["baseline"] = args.baseline_test_binary.resolve()
         result["test_binary_sha256"] = {name: hashlib.sha256(path.read_bytes()).hexdigest()
                                         for name, path in test_programs.items()}
         with (args.out / "allocations.txt").open("w") as output:
             for pair in range(args.pairs):
-                order = list(itertools.permutations(test_programs))[pair % math.factorial(len(test_programs))]
-                for name in order:
+                for name in sample_order(test_programs, pair):
                     output.write(f"pair={pair} implementation={name}\n")
                     output.flush()
                     benchmark = "BenchmarkDump" if args.command == "dump" else "BenchmarkMigrate"
@@ -249,7 +295,7 @@ def main():
                                                    "-test.benchtime=1x", "-test.benchmem", "-test.count=1"], cwd=ROOT, text=True,
                                                    env=dict(os.environ, L2STATE_BENCH_CODE_CACHE=name.removeprefix("current-") if name.startswith("current-") else ""))
                     validate_allocation_sample(raw, benchmark)
-                    output.write(raw)
+                    output.write(benchmark_output(raw))
         (args.out / "results.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

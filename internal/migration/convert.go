@@ -148,7 +148,53 @@ func (m *stateSnapshot) applyConversion(ctx context.Context, jobs map[common.Has
 	return m.finishConversion(ctx)
 }
 
+// classifyChunk is the number of holders one permit classifies from memory.
+const classifyChunk = 4096
+
+// classifyMemory reads holder code directly from the validated snapshot. The
+// snapshot is not mutated before every classification has joined.
+func (m *stateSnapshot) classifyMemory(ctx context.Context, x *indexes, in *inputs, jobs map[common.Hash]*balanceJob, keys []common.Hash, workers int, l limiter) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	failure := &runFailure{cancel: cancel}
+	var wg sync.WaitGroup
+	share := (len(keys) + workers - 1) / workers
+	for ; len(keys) != 0; keys = keys[min(share, len(keys)):] {
+		part := keys[:min(share, len(keys))]
+		wg.Go(func() {
+			for ; len(part) != 0; part = part[min(classifyChunk, len(part)):] {
+				chunk := part[:min(classifyChunk, len(part))]
+				err := l.run(ctx, func() error {
+					for _, h := range chunk {
+						j := jobs[h]
+						a, ok := m.find(h)
+						j.contract = ok && a.code != nil
+						if j.contract {
+							_, automatic := x.members[j.address]
+							_, manual := in.retain[j.address]
+							j.retain = automatic || manual
+						}
+					}
+					return nil
+				})
+				if err != nil {
+					failure.record(err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if failure.err != nil {
+		return failure.err
+	}
+	return ctx.Err()
+}
+
 func (s *source) classifyBalances(ctx context.Context, x *indexes, in *inputs, jobs map[common.Hash]*balanceJob, keys []common.Hash, workers int, l limiter) error {
+	if s.memory != nil {
+		return s.memory.classifyMemory(ctx, x, in, jobs, keys, workers, l)
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	queue := make(chan common.Hash, 2*workers)
